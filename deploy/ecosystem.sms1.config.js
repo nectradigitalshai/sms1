@@ -12,6 +12,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         PORT: 3001,
+        BIND_HOST: '127.0.0.1',
         TZ: 'Asia/Kolkata',
       },
       out_file: '/var/log/superbond-sms1/out.log',

@@ -189,9 +189,11 @@ function VoucherLedger(){
  <Select label="Payment Type" items={choices('particular')} value={party} set={setParty}/>
  <Select label="Account Head" items={heads} value={head} all="All Accounts" set={setHead}/>
  <div className="lr-find"><Icon name="search"/><input type="search" aria-label="Search ledger" placeholder="Search voucher, description..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
+ <span className="lr-export-group">
  <button className="lr-pdf" disabled={!data} onClick={()=>download('pdf')}><Icon name="file"/>Export PDF</button>
  <button className="lr-xls" disabled={!data} onClick={()=>download('excel')}><Icon name="file"/>Export Excel</button>
- <button disabled={!data} onClick={()=>window.print()}><Icon name="print"/>Print</button></div>
+ <button disabled={!data} onClick={()=>window.print()}><Icon name="print"/>Print</button>
+ </span></div>
  {error&&<p role="alert">{error}</p>}
  {!data&&!error&&<p role="status">Loading ledger...</p>}
  {data&&<>

@@ -242,8 +242,8 @@ export default function DashboardPage() {
 }
 .nd-home .home-banner svg {width:1.35em}
 .nd-home .home-banner:after {content:'';position:absolute;inset:-300% -5% 11% 41%;mask-image:linear-gradient(90deg,transparent,#000 55%);border-radius:50%;transform:rotate(-4deg);background:linear-gradient(125deg,transparent 38%,white);box-shadow:0 5px #86d5ff,0 14px #146db4,0 25px #073e75}
-.nd-workspace .nd-home .panel-heading.dark-panel-heading {background:linear-gradient(110deg,#10365d,#1976ae) !important;min-height:0!important;padding:6px 10px!important}
-.nd-workspace .nd-home .nd-dashboard-branch-panels .panel-heading {background:linear-gradient(110deg,#10365d,#148394)!important}
+.nd-workspace .nd-home .panel-heading.dark-panel-heading {background:linear-gradient(105deg,#351660 0%,#602287 55%,#8f2472 100%) !important;min-height:0!important;padding:6px 10px!important}
+.nd-workspace .nd-home .nd-dashboard-branch-panels .panel-heading {background:linear-gradient(105deg,#351660 0%,#602287 55%,#8f2472 100%)!important}
 .nd-workspace .nd-home .panel-heading .panel-title {color:white!important;font-size:12px!important;line-height:1.3;margin:0}
 .nd-home .nd-dashboard-aligned .panel-body {padding:7px!important}
 .nd-home .nd-dashboard-aligned .panel {margin-bottom:10px;border-radius:7px!important}
@@ -287,7 +287,7 @@ export default function DashboardPage() {
 .nd-home .nd-stat-grid:nth-child(7) > div:nth-child(3) { --card-accent:#e17b15!important }
 .nd-home .nd-stat-grid:nth-child(7) > div:nth-child(4) { --card-accent:#303d84!important }
 
-#home-summary .nd-dashboard-branch-panels .panel.panel-white > .panel-heading.dark-panel-heading {background:linear-gradient(110deg,#10365d,#148394)!important}
+#home-summary .nd-dashboard-branch-panels .panel.panel-white > .panel-heading.dark-panel-heading {background:linear-gradient(105deg,#351660 0%,#602287 55%,#8f2472 100%)!important}
 #home-summary .nd-dashboard-branch-panels .panel-heading h4.panel-title {color:white!important}
 #home-summary .nd-dashboard-branch-panels .panel.panel-white {border:1px solid #c8dbeb!important}
 #home-summary .nd-dashboard-branch-panels table.summary-table thead tr th {background:#e6eef5!important;color:#152f46!important}

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/app-overrides.css';
+import './styles/superbond-theme.css';
 
 window.addEventListener('vite:preloadError', (event) => {
   const key = 'nd_chunk_reload_at';

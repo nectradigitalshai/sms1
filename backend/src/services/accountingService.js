@@ -524,7 +524,7 @@ async function listVouchersByType(type, branchId = '', dateIso = '', username = 
     return rows;
   }
   if (type === 'contra' || type === 'branch-login') {
-    const statusFilter = type === 'branch-login' ? " AND Status = 'Branch'" : '';
+    const statusFilter = type === 'branch-login' ? " AND c.Status = 'Branch'" : '';
     const [rows] = await pool.query(
       `SELECT c.Contraid, c.voucherno, DATE_FORMAT(c.date1, '%d-%b-%Y') AS dateFmt, c.narration,
               c.account_Code AS crCode, c.acount AS crAccount, c.credit_amount, c.Branch_ID AS crBranch,

@@ -95,7 +95,7 @@ export default function VoucherReport({type}){
  }else{
  const [{jsPDF},{autoTable}]=await Promise.all([import('jspdf'),import('jspdf-autotable')]);
  const doc=new jsPDF('landscape','mm','a4');
- doc.setFontSize(12);doc.text('Nirmaldhara Micro Foundation',9,10);doc.setFontSize(9);doc.text(title,9,16);
+ doc.setFontSize(12);doc.text('Superbond Micro Services Foundation',9,10);doc.setFontSize(9);doc.text(title,9,16);
  autoTable(doc,{startY:21,margin:9,head:[cols],body:body.map(line=>line.map((v,i)=>i===9?v.toFixed(2):String(v))),foot:[[{content:'Total (INR)',colSpan:9},(sum(list)/100).toFixed(2),{content:'',colSpan:3}]],showFoot:'lastPage',styles:{fontSize:7},headStyles:{fillColor:[27,46,77]}});
  if(format==='print'){doc.autoPrint();const url=URL.createObjectURL(doc.output('blob'));preview.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),120000)}else doc.save(noun+'-'+row.no+'.pdf');
  }

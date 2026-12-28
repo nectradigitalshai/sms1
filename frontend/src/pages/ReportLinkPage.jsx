@@ -78,10 +78,10 @@ export default function ReportLinkPage() {
     <section className="report-hub" aria-labelledby="report-directory-title">
       <h1 id="report-directory-title">
         <svg viewBox="0 0 800 64" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="ribbon"><stop stopColor="#62baff"/><stop offset="1" stopColor="#fff"/></linearGradient></defs>
-          <path fill="#62caff" d="M240 64 Q694 60 777 0H800Q678 77 240 64"/>
+          <defs><linearGradient id="ribbon"><stop stopColor="#f5a2d6" stopOpacity="0.45"/><stop offset="1" stopColor="#fff" stopOpacity="0.25"/></linearGradient></defs>
+          <path fill="#e04d9a" fillOpacity="0.32" d="M240 64 Q694 60 777 0H800Q678 77 240 64"/>
           <path fill="url(#ribbon)" d="M423 58L549 0H773Q682 72 423 58"/>
-          <path fill="#fff" d="M220 64 Q435 52 622 59Q724 65 800 46V64"/>
+          <path fill="#f6f2fb" d="M220 64 Q435 52 622 59Q724 65 800 46V64"/>
         </svg>
         <i className="fa fa-signal" aria-hidden="true"/> Reports
       </h1>
@@ -106,12 +106,12 @@ export default function ReportLinkPage() {
 }
 
 const styles = [
-  ['#002f86','#008ef5','credit-card'],
-  ['#00612d','#00a458','refresh'],
-  ['#280c89','#6037ea','handshake-o'],
-  ['#ed3904','#ff8900','calendar'],
-  ['#00575d','#009a99','balance-scale'],
-  ['#2c0987','#6133d1','file-text'],
+  ['#351660','#7e2bb8','credit-card'],
+  ['#5a1d78','#a82994','refresh'],
+  ['#7b2270','#d13c88','handshake-o'],
+  ['#4b1d70','#8f39d8','calendar'],
+  ['#8c215d','#e04d9a','balance-scale'],
+  ['#2b1457','#6d28d9','file-text'],
 ];
 
 function ReportArt({index}) {

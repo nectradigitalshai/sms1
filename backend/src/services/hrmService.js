@@ -21,8 +21,8 @@ async function getHrmInit(username) {
       : " WHERE 1=0")
     : '';
   const empParams = !scope.isAdmin ? branchNames : [];
-  const [designations] = await pool.query('SELECT Id, Designation, IsActive FROM mst_empdesignation WHERE IFNULL(IsActive, 1) = 1 ORDER BY Designation');
-  const [employees] = await pool.query(
+  const [designations] = await pool.query('SELECT IFNULL(Id, SrNo) AS Id, SrNo, Designation, IsActive FROM mst_empdesignation WHERE IFNULL(IsActive, 1) = 1 ORDER BY Designation');
+  const [rawEmployees] = await pool.query(
     `SELECT SrNo, EmpCode, Branch, Designation, Name, FatherName, MobileNo, EmailId,
             DATE_FORMAT(Dob, '%Y-%m-%d') AS DobIso, DATE_FORMAT(JoiningDate, '%Y-%m-%d') AS JoinIso,
             BasicSalary, CasualLeaves, SickLeaves, fixed_allowance, fixed_deduction, income_tax,
@@ -31,6 +31,11 @@ async function getHrmInit(username) {
      FROM tblemployeeregistration${empClause} ORDER BY SrNo DESC`,
     empParams
   );
+  const employees = rawEmployees.map((e) => {
+    const photoStr = Buffer.isBuffer(e.Photo) ? e.Photo.toString('utf8').trim() : String(e.Photo || '').trim();
+    const isPlaceholder = !photoStr || /^no file choosen/i.test(photoStr) || !/\.(png|jpe?g|webp|gif)$/i.test(photoStr);
+    return { ...e, Photo: isPlaceholder ? '' : photoStr };
+  });
   const [salaryHeads] = await pool.query('SELECT * FROM mst_salaryadditions ORDER BY Type, HeadName');
   const [deducHeads] = await pool.query('SELECT deduc FROM deduction_master ORDER BY deduc');
   const [agents] = await pool.query("SELECT FO_ID, Name, Branch, CONCAT(FO_ID, '; ', Name) AS FO_ID_Name FROM agent_master WHERE FO_ID <> '09999999' ORDER BY Name");
@@ -54,14 +59,15 @@ async function listDesignations() {
 async function saveDesignation({ id = '', designation }) {
   if (!designation?.trim()) throw new Error('Designation name is required.');
   if (id) {
-    await pool.query('UPDATE mst_empdesignation SET Designation = ? WHERE Id = ?', [designation.trim(), Number(id)]);
+    await pool.query('UPDATE mst_empdesignation SET Designation = ? WHERE Id = ? OR SrNo = ?', [designation.trim(), Number(id), Number(id)]);
     return 'Record Successfully Updated !!!';
   }
-  await pool.query('INSERT INTO mst_empdesignation (Designation, IsActive, EntryDate) VALUES (?, 1, NOW(3))', [designation.trim()]);
+  const [[mx]] = await pool.query('SELECT IFNULL(MAX(GREATEST(IFNULL(Id, 0), IFNULL(SrNo, 0))), 0) + 1 AS nextId FROM mst_empdesignation');
+  await pool.query('INSERT INTO mst_empdesignation (Id, Designation, IsActive, EntryDate) VALUES (?, ?, 1, NOW(3))', [Number(mx.nextId), designation.trim()]);
   return 'Record Saved Successfully !';
 }
 async function deleteDesignation(id) {
-  await pool.query('DELETE FROM mst_empdesignation WHERE Id = ?', [Number(id)]);
+  await pool.query('DELETE FROM mst_empdesignation WHERE Id = ? OR SrNo = ?', [Number(id), Number(id)]);
   return 'Record Deleted Successfully !';
 }
 

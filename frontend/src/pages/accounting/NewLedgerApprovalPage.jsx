@@ -73,7 +73,7 @@ export default function NewLedgerApprovalPage() {
             </select>
             <select className="form-control input-sm" value={bankCode} onChange={(e) => setBankCode(e.target.value)}>
               <option value="">-- Select HO Bank --</option>
-              {(init?.hoBanks || []).map((b) => <option key={b.account_code} value={b.account_code}>{b.account_name}</option>)}
+              {(init?.hoBanks || []).map((b) => <option key={b.entryid ?? `${b.Branch_ID || ''}-${b.account_code}-${b.account_name}`} value={b.account_code}>{b.account_name}</option>)}
             </select>
             <button className="btn btn-success btn-sm" disabled={!selected.length} onClick={handleApprove}>Approve Selected ({selected.length})</button>
           </div>

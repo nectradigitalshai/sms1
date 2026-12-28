@@ -596,14 +596,12 @@ async function submitRecovery(payload, username, debitId=null) {
 
 // ---------- 2. Fixed Loan Recovery (RecoveryIndivFixed.aspx) ----------
 async function getFixedLoans(branchId, username = 'superadmin') {
-  const scope = await resolveCallerBranchScope(username, branchId, { defaultToFirst: true });
-  const effBranch = !scope.isAdmin
-    ? (scope.allowedBranchIds.includes(String(branchId || '')) ? String(branchId) : (scope.allowedBranchIds[0] || '__NONE__'))
-    : String(branchId || '');
+  const scope = await resolveCallerBranchScope(username, branchId || 'All', { defaultToFirst: false });
+  const bClause = buildBranchInClause('Branch_ID', scope.branchFilterIds);
   const [rows] = await pool.query(
     `SELECT DISTINCT LoanId, CONCAT(LoanId, ' / ', Member_id, ' / ', Name) AS LoanName
-     FROM purchase_details WHERE Prod_Name IN ('NON MI','Fixi Loan') AND Branch_ID = ? AND IFNULL(Loan_Status,'') <> 'Settled' ORDER BY LoanId DESC`,
-    [effBranch]
+     FROM purchase_details WHERE Prod_Name IN ('NON MI','Fixi Loan') AND IFNULL(Loan_Status,'') <> 'Settled'${bClause.clause} ORDER BY LoanId DESC`,
+    bClause.params
   );
   return rows;
 }
@@ -671,7 +669,7 @@ async function fixiCollectionQuote(input, username) {
     loan:true, version:info.version, interestAmount:state.interestAmount,
     requiredAmt:input.paymentType === 'Principal Paid' ? state.loanAmount : state.due,
     totalOutstanding:new Decimal(state.loanAmount).plus(state.due).toFixed(2),
-    summaryText:'Fixi Loan Â· Principal outstanding â‚¹'+state.loanAmount+' Â· Interest due â‚¹'+state.due
+    summaryText:'Fixi Loan · Principal outstanding ₹'+state.loanAmount+' · Interest due ₹'+state.due
   };
 }
 
@@ -1408,7 +1406,7 @@ async function submitFinalSettlement(payload, username) {
       });
     }
 
-    return { message: `Loan Settled & Final Closed Successfully! Total Amount Collected: â‚¹${grandTotal.toFixed(2)}` };
+    return { message: `Loan Settled & Final Closed Successfully! Total Amount Collected: ₹${grandTotal.toFixed(2)}` };
   });
 }
 

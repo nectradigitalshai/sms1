@@ -9,17 +9,14 @@ const { resolveCallerBranchScope, buildBranchInClause } = require('../utils/bran
 
 // ---------- 1. Delete Disbursement (DeleteDisbursement.aspx) ----------
 async function listDeletableDisbursements(branchId, centerId = '', username = 'superadmin') {
-  const scope = await resolveCallerBranchScope(username, branchId, { defaultToFirst: true });
-  const effBranch = !scope.isAdmin
-    ? (scope.allowedBranchIds.includes(String(branchId || '')) ? String(branchId) : (scope.allowedBranchIds[0] || ''))
-    : String(branchId || '');
-  if (!effBranch) return [];
+  const scope = await resolveCallerBranchScope(username, branchId || 'All', { defaultToFirst: false });
+  const bClause = buildBranchInClause('Branch_ID', scope.branchFilterIds);
   let sql = `SELECT LoanId, Member_id, appNo, Name, Branch, CenterName, Prod_Name,
                     DATE_FORMAT(Disb_Date, '%d-%b-%Y') AS DisbDateFmt, VoucherNos, PaymentMode
              FROM purchase_details
-             WHERE Loan_Status = 'Sanctioned' AND Branch_ID = ?
+             WHERE Loan_Status = 'Sanctioned'${bClause.clause}
                AND LoanId NOT IN (SELECT DISTINCT loan_id FROM payment_det WHERE IFNULL(loan_id,'') <> '')`;
-  const params = [effBranch];
+  const params = [...bClause.params];
   if (centerId) { sql += ' AND Center_ID = ?'; params.push(String(centerId)); }
   sql += ' ORDER BY entryid DESC LIMIT 200';
   const [rows] = await pool.query(sql, params);
@@ -440,16 +437,14 @@ async function deleteSettlement(loanId) {
 
 // ---------- 4. NPA Transfer (NPA_Transfer.aspx) ----------
 async function listNpaEligibleLoans(branchId, username = 'superadmin') {
-  const scope = await resolveCallerBranchScope(username, branchId, { defaultToFirst: true });
-  const effBranch = !scope.isAdmin
-    ? (scope.allowedBranchIds.includes(String(branchId || '')) ? String(branchId) : (scope.allowedBranchIds[0] || '__NONE__'))
-    : String(branchId || '');
+  const scope = await resolveCallerBranchScope(username, branchId || 'All', { defaultToFirst: false });
+  const bClause = buildBranchInClause('Branch_ID', scope.branchFilterIds);
   const [rows] = await pool.query(
     `SELECT DISTINCT LoanId, CONCAT(LoanId, ' / ', Member_id, ' / ', Name) AS LoanName
      FROM purchase_details
-     WHERE Branch_ID = ? AND IFNULL(NPAStatus, 'No') <> 'Yes' AND IFNULL(Loan_Status,'') <> 'Settled'
+     WHERE IFNULL(NPAStatus, 'No') <> 'Yes' AND IFNULL(Loan_Status,'') <> 'Settled'${bClause.clause}
      ORDER BY LoanId DESC`,
-    [effBranch]
+    bClause.params
   );
   return rows;
 }
@@ -557,18 +552,16 @@ async function transferLoanBranch({ oldBranchId, loanId, newBranchId, newBranchN
 }
 
 async function listStartDateEligibleLoans(branchId, username = 'superadmin') {
-  const scope = await resolveCallerBranchScope(username, branchId, { defaultToFirst: true });
-  const effBranch = !scope.isAdmin
-    ? (scope.allowedBranchIds.includes(String(branchId || '')) ? String(branchId) : (scope.allowedBranchIds[0] || '__NONE__'))
-    : String(branchId || '');
+  const scope = await resolveCallerBranchScope(username, branchId || 'All', { defaultToFirst: false });
+  const bClause = buildBranchInClause('p.Branch_ID', scope.branchFilterIds);
   const [rows] = await pool.query(
     `SELECT DISTINCT p.LoanId, CONCAT(p.LoanId, ' / ', p.Member_id, ' / ', p.Name) AS LoanName,
             DATE_FORMAT(p.loan_Start_Date, '%Y-%m-%d') AS loanStartDate
      FROM purchase_details p
      INNER JOIN loancarduser l ON l.loan_id = p.LoanId AND l.sNo = 2 AND l.Status = 'Unpaid'
-     WHERE p.Branch_ID = ?
+     WHERE 1=1${bClause.clause}
      ORDER BY p.LoanId DESC LIMIT 300`,
-    [effBranch]
+    bClause.params
   );
   return rows;
 }

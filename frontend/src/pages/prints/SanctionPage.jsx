@@ -19,7 +19,10 @@ function letter(a, report) {
     throw Error('A dated EMI schedule is required for this business loan letter.');
   const [year,month,day] = rows.at(-1).InsDate.split('-');
   const first = new Date(rows[0].InsDate+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).replaceAll(' ','-');
-  const address = [c.address?.split(' | PERMANENT:')[0], c.district, c.stateAndPin].filter(Boolean).join(' ');
+  const coName = (report.company?.name || 'SUPERBOND MICRO SERVICES FOUNDATION').toUpperCase();
+  const coAddr = report.company?.address || '';
+  const coContact = report.company?.webcontact || '';
+  const address = [c.address?.split(' | PERMANENT:')[0], c.district, String(c.stateAndPin || '').replace(/\s*&\s*/g, ' - ')].filter(Boolean).join(', ');
   const fees = report.meta.loanInfoRows;
   const interest = (Math.round(c.totalLoanAmount*100)-Math.round(c.loanAmount*100))/100;
   const table = [
@@ -46,15 +49,15 @@ function letter(a, report) {
   td,th{border:.65pt solid #888;text-align:left;padding:1.25pt 5pt}
   ol{padding-left:32pt;margin:23pt 0 9pt}li{padding-left:4pt;margin-bottom:8pt}
   footer{margin-top:34pt;font-weight:bold}section{break-inside:avoid}
-  </style></head><body><main><header><img src="${logo}" alt="Nirmaldhara">
-  <div><h1>NIRMALDHARA MICRO FOUNDATION</h1>
-  <p>Head Office:- Shatrudhanpur Tarkulaha Mod Sardar Nagar Gorakhpur</p>
-  <p class="pair"><span>CIN:- U85300UP2022NPL161488</span><span>LICENSE NO. 133827</span></p></div></header>
+  </style></head><body><main><header><img src="/Images/superbond-logo.png" alt="Superbond" style="object-fit:contain;border:none">
+  <div><h1>${escape(coName)}</h1>
+  ${coAddr ? `<p>Head Office: ${escape(coAddr)}</p>` : ''}
+  ${coContact ? `<p class="pair"><span>${escape(coContact)}</span></p>` : ''}</div></header>
   <article><h2>LOAN SANCTION LETTER</h2>
   <p class="pair top"><span><b>Form No.:</b> ${escape(a.application)}</span><span><b>Date:</b> ${escape(a.approved)}</span></p>
   <p><b>To,<br>Customer Name:</b> ${escape(c.name)}<br><b>Member Id:</b> ${escape(c.customerCode)}<br><b>Address:</b> ${escape(address)}</p>
   <p><b>Subject: Loan Sanction Approval Letter</b></p>
-  <p>Dear Customer,<br>We are pleased to inform you that NIRMALDHARA MICRO FOUNDATION has approved your loan application subject to the terms and conditions mentioned below.</p>
+  <p>Dear Customer,<br>We are pleased to inform you that ${escape(coName)} has approved your loan application subject to the terms and conditions mentioned below.</p>
   <p><b>Loan Details</b></p><b>Terms &amp; Conditions</b>
   <table><colgroup><col style="width:26%"><col style="width:30%"><col style="width:26%"><col></colgroup>
   ${table.map(([l,x,r,y])=>`<tr><th>${l}</th><td>${escape(x)}</td><th>${r}</th><td>${escape(y)}</td></tr>`).join('')}</table>
@@ -63,7 +66,7 @@ function letter(a, report) {
   <li>The customer must maintain sufficient balance for EMI/mandate payments.</li>
   <li>Any applicable charges shall be communicated to the customer.</li>
   <li>The Foundation reserves the right to cancel the sanction if material information is found incorrect.</li></ol>
-  <section><div class="pair"><b>For NIRMALDHARA MICRO FOUNDATION</b><b style="font-size:13pt">Customer Signature</b></div>
+  <section><div class="pair"><b>For ${escape(coName)}</b><b style="font-size:13pt">Customer Signature</b></div>
   <footer>Authorized Signatory</footer></section></article></main></body></html>`;
 }
 

@@ -186,7 +186,7 @@ function LegacyVoucher({ type }) {
       </div>
 
       <div className="panel panel-default">
-        <div className="panel-heading"><h4 className="panel-title">Vouchers on {date} ({rows.length}) â€” Total: Rs. {total}</h4></div>
+        <div className="panel-heading"><h4 className="panel-title">Vouchers on {date} ({rows.length}) — Total: Rs. {total}</h4></div>
         <div className="panel-body table-responsive">
           <table className="table table-bordered table-striped table-condensed">
             <thead>

@@ -81,7 +81,7 @@ export default function HrmEmployeeRegPage() {
   }
 
   return (
-    <div>
+    <div className="nd-hrm-wrap">
       <PageHeader title="HRM Employee Registration" subtitle="HRM / Employee Registration" />
       <StatusAlert type={status.type} message={status.message} onClose={() => setStatus({ type: '', message: '' })} />
 
@@ -100,7 +100,7 @@ export default function HrmEmployeeRegPage() {
               <div className="col-md-3 form-group">
                 <label>Designation *</label>
                 <select className="form-control input-sm" value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })}>
-                  {(init?.designations || []).map((d) => <option key={d.Id} value={d.Designation}>{d.Designation}</option>)}
+                  {(init?.designations || []).map((d) => <option key={d.Id ?? d.SrNo ?? d.Designation} value={d.Designation}>{d.Designation}</option>)}
                 </select>
               </div>
               <div className="col-md-4 form-group"><label>Full Name *</label><input className="form-control input-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
@@ -155,7 +155,7 @@ export default function HrmEmployeeRegPage() {
             <tbody>
               {(init?.employees || []).map((e) => (
                 <tr key={e.SrNo}>
-                  <td><img src={e.Photo && e.Photo !== 'No file Choosen...' ? `/EmployeePhoto/${e.Photo}` : '/EmployeePhoto/DefImage.png'} alt="" style={{ height: 32, width: 32, objectFit: 'cover' }} /></td>
+                  <td>{typeof e.Photo === 'string' && e.Photo && e.Photo !== 'No file Choosen...' && /\.(png|jpe?g|webp|gif)$/i.test(e.Photo) ? <img src={`/EmployeePhoto/${e.Photo}`} alt="" style={{ height: 32, width: 32, objectFit: 'cover', borderRadius: 6 }} /> : <span style={{ display: 'inline-flex', width: 32, height: 32, borderRadius: 6, background: '#efe5fb', color: '#542285', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}><i className="fa fa-user" aria-hidden="true" /></span>}</td>
                   <td>{e.EmpCode}</td>
                   <td>{e.Name}</td>
                   <td>{e.Designation}</td>

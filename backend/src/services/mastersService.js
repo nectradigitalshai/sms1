@@ -205,12 +205,29 @@ async function saveBranch({ branchCode, branchName, address, selectedUserIds = [
 }
 
 async function deleteBranch(branchCode) {
+  const key = String(branchCode || '').trim();
   await withTransaction(async (conn) => {
-    const [rows] = await conn.query('SELECT Branch FROM branch_master WHERE Branch_code = ? LIMIT 1', [String(branchCode)]);
-    const branchName = rows[0]?.Branch || '';
-    await conn.query('DELETE FROM branch_master WHERE Branch_code = ?', [String(branchCode)]);
+    const [rows] = await conn.query(
+      'SELECT Branch, Branch_ID, Branch_code FROM branch_master WHERE Branch_code = ? OR Branch_ID = ? LIMIT 1',
+      [key, key]
+    );
+    if (!rows.length) {
+      throw Object.assign(new Error('Branch not found.'), { status: 404 });
+    }
+    const { Branch: branchName, Branch_ID: branchId, Branch_code: bCode } = rows[0];
+    const [used] = await conn.query(
+      'SELECT COUNT(1) AS cnt FROM memberdetails WHERE Branch_ID = ?',
+      [branchId]
+    );
+    if (Number(used[0].cnt) > 0) {
+      throw Object.assign(new Error('Branch cannot be deleted while members/loans exist.'), { status: 409 });
+    }
+    await conn.query('DELETE FROM branch_master WHERE Branch_code = ?', [bCode]);
     if (branchName) {
       await conn.query('DELETE FROM center_master WHERE Branch = ?', [branchName]);
+    }
+    if (branchId) {
+      await conn.query('DELETE FROM accounts_head WHERE Branch_ID = ?', [branchId]);
     }
   });
   return 'Record Deleted Successfully !';

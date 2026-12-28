@@ -12,6 +12,10 @@ const { resolveCallerBranchScope } = require('../utils/branchScope');
 const { numberToWords } = require('../utils/loanCalc');
 const { getIstNowParts, parseFlexibleDate } = require('../utils/dates');
 
+function httpErr(message, status = 400) {
+  return Object.assign(new Error(message), { status });
+}
+
 function esc(v) {
   return String(v ?? '')
     .replace(/&/g, '&amp;')
@@ -156,7 +160,7 @@ async function fetchCustomerBundle(memId, appNo) {
     `SELECT * FROM memberdetails WHERE Member_Id = ? AND appNo = ? LIMIT 1`,
     [memId, appNo]
   );
-  if (!mRows.length) throw new Error(`Application ${memId} / ${appNo} not found.`);
+  if (!mRows.length) throw httpErr(`Application ${memId} / ${appNo} not found.`, 404);
   const m = mRows[0];
 
   const [[ltRows], [pmRows], [tdRows], [pdRows]] = await Promise.all([
@@ -252,7 +256,7 @@ function wrapLetterHtml(title, bodyHtml, co) {
 }
 
 async function updateAgreementPlaceAndDate({ memId, appNo, placeOfAgreement, dateOfAgreement }) {
-  if (!memId || !appNo) throw new Error('Member ID and App No are required.');
+  if (!memId || !appNo) throw httpErr('Member ID and App No are required.', 400);
   await pool.query(
     'UPDATE memberdetails SET PlaceOfAgreement = ?, DateOfAgreement = ? WHERE Member_Id = ? AND appNo = ?',
     [placeOfAgreement || null, dateOfAgreement || null, memId, appNo]
@@ -298,7 +302,7 @@ async function generateDocumentPrint(type, params = {}) {
   }
 
   if (type === 'recovery-recpt') {
-    if (!branchName || !centerName || !payDate) throw new Error('Branch, Center and Payment Date are required.');
+    if (!branchName || !centerName || !payDate) throw httpErr('Branch, Center and Payment Date are required.', 400);
     const [rows] = await pool.query(
       `SELECT A.MemID, A.loan_id, B.Name, B.Prod_Name, DATE_FORMAT(A.paDate, '%d-%b-%Y') AS payment_date,
               SUM(IFNULL(A.paid, 0)) AS payment_amt, SUM(IFNULL(A.LateFee, 0)) AS LateFee,
@@ -328,7 +332,7 @@ async function generateDocumentPrint(type, params = {}) {
   }
 
   if (type === 'individual-receipt') {
-    if (!loanId || !receiptNo) throw new Error('Loan ID and Receipt No are required.');
+    if (!loanId || !receiptNo) throw httpErr('Loan ID and Receipt No are required.', 400);
     const [sumRows] = await pool.query(
       `SELECT sNo, InsDate, paDate, paid, LateFee, PaymentMode, UTRNo, PaymentRemark
        FROM loancardsummary
@@ -336,7 +340,7 @@ async function generateDocumentPrint(type, params = {}) {
        ORDER BY sNo`,
       [loanId, String(receiptNo)]
     );
-    if (!sumRows.length) throw new Error(`Receipt #${receiptNo} for ${loanId} not found.`);
+    if (!sumRows.length) throw httpErr(`Receipt #${receiptNo} for ${loanId} not found.`, 404);
     const [pdRows] = await pool.query('SELECT Member_id, appNo, Name, Branch, CenterName, Prod_Name FROM purchase_details WHERE LoanId = ? LIMIT 1', [loanId]);
     const pd = pdRows[0] || {};
     const [mRows] = pd.appNo ? await pool.query('SELECT Prod_Amo, mobile FROM memberdetails WHERE Member_Id = ? AND appNo = ? LIMIT 1', [pd.Member_id, pd.appNo]) : [[]];
@@ -369,10 +373,10 @@ async function generateDocumentPrint(type, params = {}) {
   }
 
   if (type === 'noc') {
-    if (!loanId) throw new Error('Loan ID is required for NOC.');
+    if (!loanId) throw httpErr('Loan ID is required for NOC.', 400);
     const [pdRows] = await pool.query('SELECT LoanId, Member_id, appNo, Disb_Date, Loan_Status, Branch_ID, Name FROM purchase_details WHERE LoanId = ? LIMIT 1', [loanId]);
     const pd = pdRows[0];
-    if (!pd) throw new Error(`Loan ${loanId} not found.`);
+    if (!pd) throw httpErr(`Loan ${loanId} not found.`, 404);
     const [mRows] = await pool.query(
       `SELECT Member_Id, Name, Address, Branch_ID, f_name, Prod_Amo, NomName, BankaccName, BankaccNo, BankName, BankBranch, BankIfscCode
        FROM memberdetails WHERE Member_Id = ? AND appNo = ? LIMIT 1`,
@@ -523,7 +527,7 @@ async function generateDocumentPrint(type, params = {}) {
     return { title: 'Vernacular Declaration', html: wrapLetterHtml('Vernacular Declaration', body, co), pdfFilename: `Vernacular_${memId}_${appNo}.pdf`, data: m };
   }
 
-  throw new Error(`Unknown document print type: ${type}`);
+  throw httpErr(`Unknown document print type: ${type}`, 404);
 }
 
 async function renderHtmlToPdfBuffer(html) {

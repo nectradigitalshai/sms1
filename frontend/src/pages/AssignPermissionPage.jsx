@@ -227,6 +227,12 @@ export default function AssignPermissionPage() {
                   <div className="partition-body padding-15">
                     <form onSubmit={handleSubmit}>
                       <div className="table-responsive nd-treeview">
+                        {visibleTree.length === 0 && (
+                          <div className="alert alert-info" role="status" style={{ marginBottom: '12px' }}>
+                            <i className="fa fa-info-circle" aria-hidden="true"></i>{' '}
+                            Select a Role and User on the left to load and manage permissions.
+                          </div>
+                        )}
                         {visibleTree.length > 0 && (
                           <ul>
                             {visibleTree.map((node) => {

@@ -52,7 +52,7 @@ export default function MasterLayout({ children }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Nirmaldhara Micro Foundation';
+    document.title = 'Superbond Micro Services Foundation';
     document.body.className = 'sidebar-close';
     return () => {
       document.body.className = '';
@@ -120,19 +120,10 @@ export default function MasterLayout({ children }) {
       <header ref={headerRef} className="nd-app-header no-print">
         <div className="nd-brand" id="nd-brand" inert={stripHidden ? '' : undefined}>
           <div className="nd-brand-name">
-            <img src="/Website/assets/img/logo/favicon.png" alt="" />
-            <div>Nirmaldhara<small>Micro Foundation</small></div>
+            <img src="/Images/superbond-mark.png" alt="Superbond" />
+            <div>Superbond<small>Micro Services Foundation</small></div>
           </div>
-          <div className="nd-brand-message">Empowering Lives...<small>Building a Better Tomorrow...</small></div>
-          <svg className="nd-brand-wave" viewBox="0 0 350 60" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="nd-wave"><stop stopColor="#1778b3"/><stop offset="1" stopColor="#103f71"/></linearGradient>
-              <linearGradient id="nd-glass"><stop stopColor="#b9deef"/><stop offset="1" stopColor="#eff8ff"/></linearGradient>
-            </defs>
-            <path fill="url(#nd-glass)" d="M0 60L64 0H120L52 60Z"/>
-            <path fill="#83c3e7" d="M65 60Q113 5 173 4H350V60Z"/>
-            <path fill="url(#nd-wave)" d="M78 60Q132 5 180 5H350V60Z"/>
-          </svg>
+          <div className="nd-brand-message">Small loans.<small>Big beginnings.</small></div>
           <div className="nd-app-account nd-app-menu">
             <button
               type="button"
@@ -173,9 +164,11 @@ export default function MasterLayout({ children }) {
               }
               if (isHiddenNavRoute(target) || (item.children?.length && !links.length)) return null;
               if (/^accounts$/i.test(item.menu.trim()) && links.length) {
-                return <li key={item.mId}><Link to="/accounts" aria-current={location.pathname === '/accounts' ? 'page' : undefined}><MenuLabel name={item.menu} /></Link></li>;
+                const inAccounts = location.pathname === '/accounts' || links.some((sub) => location.pathname.toLowerCase() === toReactRoute(sub.url).split('?')[0].toLowerCase());
+                return <li key={item.mId}><Link to="/accounts" aria-current={inAccounts ? 'page' : undefined}><MenuLabel name={item.menu} /></Link></li>;
               }
               const expanded = openMenuId === item.mId;
+              const hasActiveChild = links.some((sub) => location.pathname.toLowerCase() === toReactRoute(sub.url).split('?')[0].toLowerCase());
               if (!links.length) {
                 const current = location.pathname.toLowerCase() === target.toLowerCase();
                 return <li key={item.mId}><Link to={target} aria-current={current ? 'page' : undefined}><MenuLabel name={item.menu} /></Link></li>;
@@ -185,6 +178,7 @@ export default function MasterLayout({ children }) {
                   <button
                     type="button"
                     aria-expanded={expanded}
+                    aria-current={hasActiveChild ? 'page' : undefined}
                     aria-controls={`nd-nav-menu-${item.mId}`}
                     onClick={() => {
                       setOpenMenuId(expanded ? null : item.mId);
@@ -226,7 +220,7 @@ export default function MasterLayout({ children }) {
       <footer className="nd-workspace-footer">
         <div className="nd-footer-inner">
           <span className="nd-footer-copy">
-            &copy; {new Date().getFullYear()} {company?.name || 'Nirmaldhara Micro Foundation'}. All rights reserved.
+            &copy; {new Date().getFullYear()} {company?.name || 'Superbond Micro Services Foundation'}. All rights reserved.
           </span>
           <button type="button" className="nd-footer-top" onClick={scrollTop} aria-label="Back to top">
             <i className="fa fa-chevron-up" aria-hidden="true"></i>

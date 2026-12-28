@@ -2123,6 +2123,8 @@ async function runReport(reportKey, q = {}, username = 'superadmin') {
                   SUM(IFNULL(Princepal, 0)) AS PricipleAmt,
                   SUM(IFNULL(Interest, 0)) AS InterestAmt,
                   SUM(IFNULL(Total, 0)) AS TotalAmount,
+                  MAX(CASE WHEN sNo = 1 THEN IFNULL(Total, 0) ELSE 0 END) AS FirstEmi,
+                  MIN(NULLIF(Total, 0)) AS EmiMin,
                   MAX(IFNULL(Total, 0)) AS EmiMax,
                   SUM(CASE WHEN paDate <= ? OR paDate IS NULL THEN IFNULL(LateFee, 0) ELSE 0 END) AS LateFeeAmt
            FROM loancarduser
@@ -2157,7 +2159,7 @@ async function runReport(reportKey, q = {}, username = 'superadmin') {
       const totPrin = new Decimal(a.PricipleAmt || 0);
       const totInt = new Decimal(a.InterestAmt || 0);
       const totLoan = new Decimal(a.TotalAmount || 0);
-      const emi = new Decimal(a.EmiMax || r.DenomAmount || 0);
+      const emi = new Decimal(Number(a.FirstEmi) > 0 ? a.FirstEmi : (Number(a.EmiMin) > 0 ? a.EmiMin : (a.EmiMax || r.DenomAmount || 0)));
       const lateFeePaid = new Decimal(a.LateFeeAmt || 0);
       const totalPaidAmt = new Decimal(pAmt || 0);
       const netPaid = Decimal.max(0, totalPaidAmt.minus(lateFeePaid));
@@ -2215,7 +2217,7 @@ async function runReport(reportKey, q = {}, username = 'superadmin') {
         { key: 'MemName', label: 'BORROWER NAME' },
         { key: 'loan_id', label: 'LOAN ID' },
         { key: 'Prod_Amo', label: 'SANCTIONED AMT.' },
-        { key: 'PricipleAmt', label: 'TOTAL PRINCIPLE' },
+        { key: 'PricipleAmt', label: 'TOTAL PRINCIPAL' },
         { key: 'InterestAmt', label: 'TOTAL INTEREST' },
         { key: 'TotalAmount', label: 'TOTAL LOAN AMOUNT' },
         { key: 'TotalInterest', label: 'TOTAL INTEREST PAID' },
@@ -2815,11 +2817,11 @@ async function runReport(reportKey, q = {}, username = 'superadmin') {
     if (search) { outerConds.push('(Name LIKE ? OR loan_id LIKE ? OR MemID LIKE ? OR MandatesId LIKE ?)'); outerParams.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`); }
 
     if (mandateStatus === 'all' || !mandateStatus) {
-      outerConds.push("LOWER(MandateStatus) IN ('completed', 'revoke')");
+      outerConds.push("LOWER(MandateStatus) IN ('completed', 'revoke', 'revoked')");
     } else if (mandateStatus === 'completed') {
       outerConds.push("LOWER(MandateStatus) = 'completed'");
     } else {
-      outerConds.push("LOWER(MandateStatus) = 'revoke'");
+      outerConds.push("LOWER(MandateStatus) IN ('revoke', 'revoked')");
     }
     const revokeMax = Math.min(10000, Math.max(50, Number(q.limit) || 5000));
     outerParams.push(revokeMax);

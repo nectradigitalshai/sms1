@@ -302,7 +302,7 @@ export default function LoanAccountReportPage() {
                     <td className="nd-loan-account-total">TOTAL</td>
                     {cols.map((c) => (
                       <td key={c.key} data-column={c.label} className={NUM_KEYS.has(c.key) ? 'nd-rpt-num' : ''}>
-                        {c.key === 'loan_id' ? 'TOTAL :' : (summary[c.key] !== undefined ? summary[c.key] : '')}
+                        {summary[c.key] !== undefined ? summary[c.key] : ''}
                       </td>
                     ))}
                   </tr>

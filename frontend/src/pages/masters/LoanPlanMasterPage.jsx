@@ -9,10 +9,10 @@ const fields = {
   maxLoanAmount: 'Max Loan Amount',
   legalCharge: 'Legal Charge (Flat)',
   lateFeesPer: 'Late Fee (%)',
-  lessThan500LateFees: 'EMI below â‚¹500',
-  moreThan500LateFees: 'EMI above â‚¹500',
+  lessThan500LateFees: 'EMI below ₹500',
+  moreThan500LateFees: 'EMI above ₹500',
   graceDay: 'Grace Days',
-  foreCloser: 'Foreclosure Charge (%)',
+  foreCloser: 'Foreclosure (%)',
 };
 const interest = {
   annualIntrestPer: 'Annual Interest Rate (%)',
@@ -123,7 +123,7 @@ function RateEditor({ fee, plan, patch }) {
                 className="btn btn-link text-danger"
                 onClick={() => patch({ [key]: rows.filter((_, j) => i !== j) })}
               >
-                âœ•
+                ✕
               </button>,
             ];
           })}
@@ -230,7 +230,7 @@ export default function LoanPlanMasterPage() {
       <RapidoPanel
         title={
           plan.productId
-            ? 'Edit Loan Plan Â· ' + plan.productId
+            ? 'Edit Loan Plan · ' + plan.productId
             : 'Loan Plan Master'
         }
       >

@@ -811,7 +811,7 @@ export default function MandatesReportPage({ reportMode = 'mandates' }) {
           )}
 
           <div className="nd-rpt-grid-wrap">
-            <table className={isOnDate ? 'nd-rpt-grid mandate-fit on-date-fit' : isDetails ? 'nd-rpt-grid mandate-fit' : 'nd-rpt-grid'}>
+            <table className={isOnDate ? 'nd-rpt-grid mandate-fit on-date-fit' : isDetails ? 'nd-rpt-grid mandate-fit' : 'nd-rpt-grid nd-rpt-mandates-main'}>
               {isOnDate && <colgroup>
                 {[3,9,3,5,6,6,6,5,6,6,6,7,7,6,6,5,8].map((width,i) => <col key={i} style={{width: width + '%'}} />)}
               </colgroup>}
@@ -862,8 +862,8 @@ export default function MandatesReportPage({ reportMode = 'mandates' }) {
                         }
                         if (c.key === 'shortLink' && r.rawShortLink) {
                           return (
-                            <td key={c.key}>
-                              <a href={r.rawShortLink} target="_blank" rel="noreferrer" style={{ color: '#222', textDecoration: 'underline' }}>
+                            <td key={c.key} style={{ minWidth: 160, maxWidth: 260, overflowWrap: 'anywhere', whiteSpace: 'normal' }}>
+                              <a href={r.rawShortLink} target="_blank" rel="noreferrer" style={{ color: '#542285', fontWeight: 600, textDecoration: 'underline' }}>
                                 {r[c.key]}
                               </a>
                             </td>

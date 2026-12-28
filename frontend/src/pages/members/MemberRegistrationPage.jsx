@@ -644,7 +644,7 @@ export default function MemberRegistrationPage({ mode = 'new' }) {
 
   async function pickExistingMember(hit) {
     setSearchHits([]);
-    setSearchTerm(`${hit.Member_Id} â€” ${hit.Name}`);
+    setSearchTerm(`${hit.Member_Id} — ${hit.Name}`);
     const initRes = await loadInit(hit.Member_Id, hit.appNo);
     if (isAgainMode) {
       await handleSelectCustomerPrefill(hit.Member_Id, initRes?.seq || null);
@@ -699,7 +699,7 @@ export default function MemberRegistrationPage({ mode = 'new' }) {
       });
       setCibilResult(verificationReport('CIBIL', res).message);
     } catch (err) {
-      setCibilResult('CIBIL check Â· Failed Â· ' + err.message);
+      setCibilResult('CIBIL check · Failed · ' + err.message);
     } finally {
       setCibilBusy(false);
     }
@@ -1300,7 +1300,7 @@ export default function MemberRegistrationPage({ mode = 'new' }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
           <div className="nd-reg-step-heading" style={{ margin: 0 }}>
             {stepLabelMap[currentStep]}
-            {isRealEditMode ? ` â€” EDITING APP #${form.appNo} (${form.memberId})` : ''}
+            {isRealEditMode ? ` — EDITING APP #${form.appNo} (${form.memberId})` : ''}
           </div>
           {isRealEditMode && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
@@ -1355,7 +1355,7 @@ export default function MemberRegistrationPage({ mode = 'new' }) {
               <div style={{ position: 'absolute', left: 15, right: 15, zIndex: 100, background: '#fff', border: '1px solid #ccc', maxHeight: 200, overflowY: 'auto' }}>
                 {searchHits.map((h, i) => (
                   <div key={`${h.Member_Id}_${h.appNo}_${i}`} style={{ padding: '6px 10px', borderBottom: '1px solid #eee', cursor: 'pointer' }} onClick={() => pickExistingMember(h)}>
-                    <strong>{h.Member_Id}</strong> â€” {h.Name} (App: {h.appNo})
+                    <strong>{h.Member_Id}</strong> — {h.Name} (App: {h.appNo})
                   </div>
                 ))}
               </div>
@@ -1839,7 +1839,7 @@ export default function MemberRegistrationPage({ mode = 'new' }) {
             </div>
           )}
 
-          {/* ----------------- STEP 2: GUARANTOR DETAILS (Screenshots 6â€“7) ----------------- */}
+          {/* ----------------- STEP 2: GUARANTOR DETAILS (Screenshots 6–7) ----------------- */}
           {showStep(2) && (
             <div className="nd-black-panel">
               <div className="nd-black-panel-head"><span>Guarantor Details</span></div>
@@ -2092,7 +2092,7 @@ export default function MemberRegistrationPage({ mode = 'new' }) {
             </div>
           )}
 
-          {/* ----------------- STEP 4: CUSTOMER LOAN DETAILS (Screenshots 9â€“13, 15) ----------------- */}
+          {/* ----------------- STEP 4: CUSTOMER LOAN DETAILS (Screenshots 9–13, 15) ----------------- */}
           {showStep(4) && (
             <div className="nd-black-panel">
               <div className="nd-black-panel-head"><span>Customer Loan Details</span></div>
@@ -2409,10 +2409,10 @@ export default function MemberRegistrationPage({ mode = 'new' }) {
       {/* ================= PANEL VIEW: CUSTOMER DETAILS (.NET MemberRegistration.aspx LANDING PARITY) ================= */}
       {(showListOnly || isAgainMode) && (
         <div style={{ marginTop: 8 }}>
-          <div style={{ background: '#fff', border: '1px solid #d5d8dc', borderRadius: 2, padding: '14px 16px', marginBottom: 14 }}>
-            <div style={{ background: '#fffdf0', border: '1px solid #f7e4a6', borderRadius: 3, padding: '10px 14px', marginBottom: 14, fontSize: 11, color: '#78350f', textTransform: 'uppercase', fontWeight: 600 }}>
-              <span style={{ background: '#f59e0b', color: '#fff', fontWeight: 700, padding: '2px 7px', borderRadius: 2, marginRight: 8, fontSize: 10 }}>NOTE!</span>
-              YOU CAN SEARCH DETAILS OF MEMBERS BY DATE WISE IN THE FIRST BOX BY ENTERING OR YOU CAN SEARCH MEMBER DETAILS BY MEMBER ID WISE BY OTHER BOX
+          <div className="panel" style={{ padding: '14px 16px', marginBottom: 14 }}>
+            <div className="nd-reg-note" style={{ marginBottom: 14, fontSize: 11.5, textTransform: 'uppercase' }}>
+              <span style={{ background: 'linear-gradient(135deg, #6524a8, #b72772)', color: '#fff', fontWeight: 700, padding: '3px 8px', borderRadius: 6, marginRight: 8, fontSize: 10 }}>NOTE!</span>
+              YOU CAN SEARCH DETAILS OF MEMBERS BY DATE WISE IN THE FIRST BOX OR BY MEMBER ID WISE IN THE OTHER BOX
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
               <div>

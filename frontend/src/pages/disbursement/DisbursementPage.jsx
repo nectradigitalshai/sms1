@@ -227,9 +227,10 @@ export default function DisbursementPage({ mode = 'disburse' }) {
 
   async function loadQueue(bId = branchId, targetApp = '', targetStage = stage) {
     const reqStage = mode === 'request' ? 'approved' : targetStage;
-    const reqBranch = bId && bId !== 'All' ? bId : '';
+    const reqBranch = bId && bId !== 'All' ? bId : (isAdmin ? 'All' : '');
+    const singleFlag = isAdmin ? '0' : '1';
     const res = await apiFetch(
-      `/api/disbursement/queue?branchId=${encodeURIComponent(reqBranch)}&mode=${encodeURIComponent(mode)}&stage=${encodeURIComponent(reqStage)}&single=1`
+      `/api/disbursement/queue?branchId=${encodeURIComponent(reqBranch)}&mode=${encodeURIComponent(mode)}&stage=${encodeURIComponent(reqStage)}&single=${singleFlag}`
     );
     setBranches(res.branches || []);
     setReasons(res.reasons || []);
@@ -238,7 +239,9 @@ export default function DisbursementPage({ mode = 'disburse' }) {
     setRows(list);
     setCollectors(res.collectors || []);
     setBankGroups(res.bankGroups || []);
-    if ((!bId || bId === 'All') && res.selectedBranchId && res.selectedBranchId !== 'All') {
+    if (isAdmin && (!bId || bId === 'All')) {
+      setBranchId('All');
+    } else if ((!bId || bId === 'All') && res.selectedBranchId && res.selectedBranchId !== 'All') {
       setBranchId(String(res.selectedBranchId));
     } else if (bId && bId !== 'All') {
       setBranchId(String(bId));
@@ -264,7 +267,7 @@ export default function DisbursementPage({ mode = 'disburse' }) {
   }
 
   useEffect(() => {
-    const initBranch = qBranchId && qBranchId !== 'All' ? qBranchId : '';
+    const initBranch = qBranchId && qBranchId !== 'All' ? qBranchId : (isAdmin ? 'All' : '');
     const initStage = searchParams.get('fromReg') === '1' ? 'pending' : 'approved';
     setStage(mode === 'request' ? 'approved' : initStage);
     setDetail(null);
@@ -273,7 +276,7 @@ export default function DisbursementPage({ mode = 'disburse' }) {
     loadQueue(initBranch, qAppNo, mode === 'request' ? 'approved' : initStage).catch((err) =>
       setStatus({ type: 'danger', message: err.message })
     );
-  }, [mode, user, qBranchId, qAppNo]);
+  }, [mode, user, qBranchId, qAppNo, isAdmin]);
 
   async function loadMemberDetail(row) {
     const res = await apiFetch(`/api/disbursement/member/${encodeURIComponent(row.appNo)}`);
@@ -725,10 +728,13 @@ export default function DisbursementPage({ mode = 'disburse' }) {
     }
   }
 
-  const branchOptions = useMemo(() => branches.map((b) => ({
-    value: String(b.Branch_ID),
-    label: String(b.Branch || '').toUpperCase(),
-  })), [branches]);
+  const branchOptions = useMemo(() => [
+    ...(isAdmin ? [{ value: 'All', label: 'ALL BRANCHES' }] : []),
+    ...branches.map((b) => ({
+      value: String(b.Branch_ID),
+      label: String(b.Branch || '').toUpperCase(),
+    })),
+  ], [branches, isAdmin]);
 
   const collectorOptions = useMemo(() => [
     { value: '', label: 'Select' },
@@ -783,7 +789,7 @@ export default function DisbursementPage({ mode = 'disburse' }) {
                   options={branchOptions}
                   placeholder="Select Branch"
                   onChange={(val) => {
-                    const nextB = val || branches[0]?.Branch_ID || '';
+                    const nextB = val || (isAdmin ? 'All' : (branches[0]?.Branch_ID || ''));
                     setBranchId(nextB);
                     loadQueue(nextB, '', stage).catch((e) => setStatus({ type: 'danger', message: e.message }));
                   }}
@@ -795,7 +801,7 @@ export default function DisbursementPage({ mode = 'disburse' }) {
           {/* Customer Details Queue Card (Screenshot 1) */}
           <div className="nd-black-panel">
             <div className="nd-black-panel-head">
-              <span>Customer Details</span>
+              <span>CUSTOMER DETAILS</span>
             </div>
             <div className="table-responsive">
               <table className="table table-bordered table-condensed nd-disb-grid-table" style={{ marginBottom: 0 }}>

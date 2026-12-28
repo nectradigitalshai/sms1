@@ -98,7 +98,7 @@ export default function AccountHeadPage(){
  const renderAccountRow=r=><tr key={r.entryid}><td>{r.account_code}</td><td>{r.account_name}</td><td>{r.group_name}</td><td>{branchLabel(r)}</td><td>{r.opening_amt}</td><td>{r.opening_type}</td><td>{r.IsActive==null?'Unspecified':Number(r.IsActive)?'Active':'Inactive'}</td><td><button disabled={busy} className="btn btn-xs btn-info" onClick={()=>edit(r)}>Edit</button> <button disabled={busy} className="btn btn-xs btn-danger" onClick={()=>save(r.entryid)}>Delete</button></td></tr>;
  const bind=k=>({value:form[k]??'',onChange:e=>set({...form,[k]:e.target.value})});
  return <div className="ahm" ref={top}>
- <header><strong>NMF ERP</strong><b>NIRMALDHARA MICRO FOUNDATION</b><h1>Account Head Master ({branches.find(b=>b.Branch_ID===branch)?.Branch||'All Branch'})</h1>
+ <header><strong>SB ERP</strong><b>SUPERBOND MICRO SERVICES FOUNDATION</b><h1>Account Head Master ({branches.find(b=>b.Branch_ID===branch)?.Branch||'All Branch'})</h1>
  {['Total','Assets (Dr)','Liabilities (Cr)','Income (Cr)','Expense (Dr)'].map((x,i)=><span key={x}>{x}: <b>{counts[i]}</b></span>)}</header>
  {message&&<div role="status" className="alert alert-info">{message}</div>}
  <form onSubmit={e=>{e.preventDefault();if(form.entryId||form.create)save()}}>

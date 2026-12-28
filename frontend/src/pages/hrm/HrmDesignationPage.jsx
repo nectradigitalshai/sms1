@@ -71,17 +71,20 @@ export default function HrmDesignationPage() {
           <table className="table table-bordered table-striped table-condensed">
             <thead><tr><th>ID</th><th>Designation</th><th>Active</th><th>Actions</th></tr></thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.Id}>
-                  <td>{r.Id}</td>
+              {rows.map((r) => {
+                const rowId = r.Id ?? r.SrNo;
+                return (
+                <tr key={rowId}>
+                  <td>{rowId}</td>
                   <td>{r.Designation}</td>
                   <td>{r.IsActive ? 'Yes' : 'No'}</td>
                   <td>
-                    <button className="btn btn-xs btn-info" onClick={() => { setId(String(r.Id)); setDesignation(r.Designation || ''); }}>Edit</button>{' '}
-                    <button className="btn btn-xs btn-danger" onClick={() => handleDelete(r.Id)}>Delete</button>
+                    <button className="btn btn-xs btn-info" onClick={() => { setId(String(rowId)); setDesignation(r.Designation || ''); }}>Edit</button>{' '}
+                    <button className="btn btn-xs btn-danger" onClick={() => handleDelete(rowId)}>Delete</button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

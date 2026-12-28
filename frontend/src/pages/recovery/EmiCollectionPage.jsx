@@ -204,7 +204,7 @@ export default function EmiCollectionPage({ isBranch = false }) {
   );
 
   return (
-    <main className={isBranch ? 'branch-emi' : undefined}>
+    <main className={isBranch ? 'branch-emi emi-collection-page' : 'emi-collection-page'}>
       <PageHeader title="EMI COLLECTION" />
       {alert && <StatusAlert type={alert.type} message={alert.message} onClose={() => setAlert(null)} />}
       {!init && !alert ? <p role="status">Loading EMI Collection…</p> : isMandate ? (

@@ -12,7 +12,7 @@ export default function SupperloginPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Nirmaldhara Micro Foundation';
+    document.title = 'Superbond Micro Services Foundation';
     document.body.className = 'lock-screen';
     userInputRef.current?.focus();
     return () => {
@@ -65,16 +65,16 @@ export default function SupperloginPage() {
         <div className="main-ls animated fadeIn">
           <div className="col-md-12 box-ls">
             <div className="col-md-12">
-              <img className="img-responsive imglogo" src="/Images/logo.png" alt="Nirmaldhara Logo" />
+              <img className="img-responsive imglogo" src="/Images/superbond-logo.png" alt="Superbond Logo" />
             </div>
 
             <div className="logo" style={{ display: 'none' }}>
               <h3 style={{ fontFamily: "'Book Antiqua'", fontWeight: 800, display: 'none' }}>
                 {String(company?.name || '').toUpperCase()}
               </h3>
-              <h3 style={{ textAlign: 'center' }}>Nirmaldhara Micro Foundation</h3>
+              <h3 style={{ textAlign: 'center' }}>Superbond Micro Services Foundation</h3>
               <p style={{ textAlign: 'center', color: 'white', fontSize: '17px' }}>
-                <i>Microfinance Association</i>
+                <i>Small loans. Big beginnings.</i>
               </p>
             </div>
 
@@ -132,7 +132,7 @@ export default function SupperloginPage() {
 
             <div className="copyright">
               <center>
-                Copyright &copy; 2026 <span>{company?.name || 'Nirmaldhara Micro Foundation'}</span>. All Rights Reserved.
+                Copyright &copy; 2026 <span>{company?.name || 'Superbond Micro Services Foundation'}</span>. All Rights Reserved.
               </center>
             </div>
           </div>

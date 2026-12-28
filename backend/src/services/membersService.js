@@ -1694,6 +1694,7 @@ async function deleteAgent(foId) {
     return { ok: false, message: 'Record cannot be Deleted..Entry exists in secondary Record !' };
   }
   await pool.query('DELETE FROM agent_master WHERE FO_ID = ?', [String(foId)]);
+  await pool.query("DELETE FROM user_administration WHERE username = ? AND group_name = 'Agent'", [String(foId)]);
   return { ok: true, message: 'Record Deleted Successfully !' };
 }
 

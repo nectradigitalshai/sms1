@@ -169,14 +169,22 @@ async function loadSources(db, range, post) {
     post(row, income[1], 'Processing deducted', cents(row.processing));
     post(row, income[4], 'Documentation deducted', cents(row.docs));
   }
+  const headBranch = buildBranchInClause('h.Branch_ID', range.ids);
+  const headBranchSql = headBranch.clause
+    ? ` AND (h.Branch_ID IN (${headBranch.params.map(() => '?').join(', ')}) OR h.Branch_ID = 'All')`
+    : '';
   const [heads] = await db.query(
     `SELECT DISTINCT h.Branch_ID bid,h.account_code code,TRIM(h.account_name) head,g.group_name grp
     FROM accounts_head h JOIN accounts_group g ON g.group_code=h.group_code
-    WHERE g.close_to LIKE '%P/L%'${buildBranchInClause('h.Branch_ID', range.ids).clause}`,
-    range.filter.params,
+    WHERE g.close_to LIKE '%P/L%'${headBranchSql}`,
+    headBranch.params,
   );
   const key = (row) => [row.bid, row.code, row.head.trim().toLowerCase()].join('|');
+  const sharedKey = (row) => [row.code, row.head.trim().toLowerCase()].join('|');
   const groups = new Map(heads.map((row) => [key(row), row.grp]));
+  const sharedGroups = new Map(
+    heads.filter((row) => String(row.bid || '').trim() === 'All').map((row) => [sharedKey(row), row.grp]),
+  );
   for (const table of ['cash_receipt', 'bank_receipt', 'cash_payment', 'bank_payment']) {
     const [vouchers] = await db.query(
       `SELECT BranchID bid,DATE_FORMAT(date1,'%Y-%m-%d') dayKey,
@@ -188,7 +196,7 @@ async function loadSources(db, range, post) {
       range.args,
     );
     for (const row of vouchers) {
-      const grp = groups.get(key(row));
+      const grp = groups.get(key(row)) || sharedGroups.get(sharedKey(row));
       if (!grp) continue;
       const entry = classifyVoucher({ ...row, grp, receipt: table.endsWith('receipt') });
       if (entry) post(row, entry.category, row.head, entry.value);

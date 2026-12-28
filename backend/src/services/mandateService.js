@@ -3452,15 +3452,16 @@ async function listCallingEntries() {
 }
 
 async function createCallingEntry(data, username) {
-  if (!data?.name) throw new Error('Customer Name is required');
+  if (!data?.name) throw Object.assign(new Error('Customer Name is required'), { status: 400 });
+  const toInt = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.trunc(n) : 0; };
   const [res] = await pool.query(
     `INSERT INTO tblenquiryentry (Name, LoanAmount, NoOfInst, LoanDuration, GuarantorName, GuarantorRel, MobileNo, EntryUser, EntryDate)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(3))`,
     [
       String(data.name).trim(),
       new Decimal(data.loanAmount || 0).toFixed(2),
-      Number(data.noOfInst || 0),
-      Number(data.loanDuration || 0),
+      toInt(data.noOfInst),
+      toInt(data.loanDuration),
       String(data.guarantorName || '').trim(),
       String(data.guarantorRel || '').trim(),
       String(data.mobileNo || '').trim(),
@@ -3471,6 +3472,7 @@ async function createCallingEntry(data, username) {
 }
 
 async function updateCallingEntry(id, data) {
+  const toInt = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.trunc(n) : 0; };
   await pool.query(
     `UPDATE tblenquiryentry
      SET Name = ?, LoanAmount = ?, NoOfInst = ?, LoanDuration = ?, GuarantorName = ?, GuarantorRel = ?, MobileNo = ?
@@ -3478,8 +3480,8 @@ async function updateCallingEntry(id, data) {
     [
       String(data.name || '').trim(),
       new Decimal(data.loanAmount || 0).toFixed(2),
-      Number(data.noOfInst || 0),
-      Number(data.loanDuration || 0),
+      toInt(data.noOfInst),
+      toInt(data.loanDuration),
       String(data.guarantorName || '').trim(),
       String(data.guarantorRel || '').trim(),
       String(data.mobileNo || '').trim(),

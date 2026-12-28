@@ -73,7 +73,7 @@ function ResultCard({ row }) {
     ['Previous sequence', row.retriedFromSeq], ['Execution date', row.executionDate],
     ['Reference', row.id], ['Transaction ID', row.txnId], ['RRN', row.rrn],
     ['Receipt', row.recovery?.receiptNo], ['Voucher', row.recovery?.voucherNo],
-    ['Amount', row.recovery?.amount != null ? 'â‚¹' + row.recovery.amount : ''],
+    ['Amount', row.recovery?.amount != null ? '₹' + row.recovery.amount : ''],
   ];
   const note = displayMessage(row.reasonDesc) || displayMessage(row.message) ||
     (state === 'pending' ? 'Awaiting confirmation. Check status before retrying.' :
@@ -485,7 +485,7 @@ export default function PredebitPage({ mode = 'notify' }) {
           const counts = { success: 0, pending: 0, failed: 0, skipped: 0 };
           rList.forEach((result) => { counts[outcome(result)] += 1; });
           const headline = mode !== 'notify' ? 'Execution report' : isRefreshNotif ? 'Notification status checked' : 'Notification requests processed';
-          const summary = `${headline} Â· Confirmed: ${counts.success} Â· Awaiting result: ${counts.pending} Â· Failed: ${counts.failed} Â· Rejected/skipped: ${counts.skipped}`;
+          const summary = `${headline} · Confirmed: ${counts.success} · Awaiting result: ${counts.pending} · Failed: ${counts.failed} · Rejected/skipped: ${counts.skipped}`;
           if (counts.failed + counts.skipped === rList.length) setErr(`${summary}. ${rList[0].message || ''}`);
           else if (chunkErrors.length || counts.pending || counts.failed || counts.skipped) setWarnMsg(summary);
           else setMsg(summary);
@@ -841,11 +841,11 @@ export default function PredebitPage({ mode = 'notify' }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               margin: '8px 0 12px',
-              borderBottom: '2px solid #DE3E07',
+              borderBottom: '2px solid #962269',
               paddingBottom: 6,
             }}
           >
-            <h3 style={{ margin: 0, color: '#1e3a8a', fontWeight: 700, fontSize: 18 }}>
+            <h3 style={{ margin: 0, color: '#24103e', fontWeight: 800, fontSize: 18 }}>
               {TITLES[mode] || 'PREDEBIT'}
             </h3>
             {(executionPage || compactMandateList) && (
@@ -873,7 +873,7 @@ export default function PredebitPage({ mode = 'notify' }) {
       )}
       <StatusAlert type="success" message={msg} onClose={() => setMsg('')} />
       {warnMsg && <div className="alert alert-warning" style={{ padding: '8px 12px', fontWeight: 600 }}>{warnMsg}</div>}
-      {err && <div className="alert alert-danger" style={{ padding: '8px 12px' }}><strong>Failed Â· </strong>{displayMessage(err, 'Check the latest status.')}</div>}
+      {err && <div className="alert alert-danger" style={{ padding: '8px 12px' }}><strong>Failed · </strong>{displayMessage(err, 'Check the latest status.')}</div>}
       {lastResults.length > 0 && (() => {
         const isDupResult = (r) => !r.ok && (r.errorCode === 'invalid-sequence-number' || /already\s*succeeded/i.test(r.message || ''));
         const okResults = lastResults.filter((r) => outcome(r) === 'success');
@@ -895,7 +895,7 @@ export default function PredebitPage({ mode = 'notify' }) {
           <div className="alert alert-info" style={{ padding: '8px 12px', fontSize: 12 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
               <div style={{ fontWeight: 700 }}>
-                {mode === 'notify' ? 'Notification Report' : 'Execution Report'} ({lastResults.length} total Â· {okResults.length} succeeded{pendingResults.length ? ` Â· ${pendingResults.length} awaiting result` : ''}{autoHealedCount ? ` (${autoHealedCount} auto-synced Seq +1)` : ''} Â· {failResults.length} failed/skipped)
+                {mode === 'notify' ? 'Notification Report' : 'Execution Report'} ({lastResults.length} total · {okResults.length} succeeded{pendingResults.length ? ` · ${pendingResults.length} awaiting result` : ''}{autoHealedCount ? ` (${autoHealedCount} auto-synced Seq +1)` : ''} · {failResults.length} failed/skipped)
               </div>
               <div className="btn-group btn-group-xs">
                 <button type="button" className={`btn ${resultFilter === 'all' ? 'btn-primary' : 'btn-default'}`} onClick={() => setResultFilter('all')}>
@@ -1059,9 +1059,9 @@ export default function PredebitPage({ mode = 'notify' }) {
                   }}>
                   <option value="scheduled">Scheduled execution queue</option>
                   <option value="scheduledHistory">Scheduled execution history</option>
-                  <option value="notification">Current report Â· Notification date</option>
-                  <option value="execution">Current report Â· Actual execution date</option>
-                  <option value="all">Current report Â· All activity</option>
+                  <option value="notification">Current report · Notification date</option>
+                  <option value="execution">Current report · Actual execution date</option>
+                  <option value="all">Current report · All activity</option>
                 </select>
               </div>
             )}
@@ -1385,7 +1385,7 @@ export default function PredebitPage({ mode = 'notify' }) {
             </span>
             {executionPage && showOptions && !executionDateFilter && (
               <span style={{ fontSize: 11, color: '#93c5fd', fontWeight: 600 }}>
-                Due up to {isoToDdMmmYyyy(filters.todayIso || getTodayIsoIst())} (today &amp; previous days Â· today&apos;s notifications appear tomorrow)
+                Due up to {isoToDdMmmYyyy(filters.todayIso || getTodayIsoIst())} (today &amp; previous days · today&apos;s notifications appear tomorrow)
               </span>
             )}
             {mode === 'notify' && (!compactMandateList || showOptions) && (
@@ -1414,7 +1414,7 @@ export default function PredebitPage({ mode = 'notify' }) {
             )}
           </div>
           <span style={{ fontSize: 11, color: '#facc15', fontWeight: 700 }}>
-            {visibleRows.length} RECORDS
+            {visibleRows.length} {visibleRows.length === 1 ? 'RECORD' : 'RECORDS'}
             {mode !== 'notify' && readyExecCount > 0 ? ` (${readyExecCount} READY)` : ''}
             {mode !== 'notify' && wait24Count > 0 ? ` (${wait24Count} WAIT 24H)` : ''}
             {checkedCount > 0 ? ` (${checkedCount} SELECTED)` : ''}
@@ -1423,7 +1423,7 @@ export default function PredebitPage({ mode = 'notify' }) {
         {mode === 'notify' && notifyView === 'log' && notifLogSummary.pending > 0 && (
           <div style={{ background: '#fefce8', borderBottom: '1px solid #fde047', padding: '6px 12px', fontSize: 11.5, color: '#854d0e', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <span>
-              <strong>{notifLogSummary.pending} notification(s)</strong> sent on this date are still <strong>PENDING</strong> sync (Setu webhooks are currently not arriving on this server â€” select pending rows and click <strong>Get Notification Status</strong> to fetch live status).
+              <strong>{notifLogSummary.pending} notification(s)</strong> sent on this date are still <strong>PENDING</strong> sync (Setu webhooks are currently not arriving on this server — select pending rows and click <strong>Get Notification Status</strong> to fetch live status).
             </span>
             <button
               type="button"
@@ -1500,7 +1500,7 @@ export default function PredebitPage({ mode = 'notify' }) {
                             type="number"
                             min="2"
                             readOnly={filters.isLiveProduction}
-                            title={filters.isLiveProduction ? 'Set automatically from this mandateâ€™s notification history' : undefined}
+                            title={filters.isLiveProduction ? 'Set automatically from this mandate’s notification history' : undefined}
                             className="form-control input-sm"
                             style={{ height: 24, fontSize: 11, padding: '2px 6px', width: 64 }}
                             value={(filters.isLiveProduction ? r.sequenceNumber : seqOverrides[k] ?? r.sequenceNumber) ?? ''}
@@ -1607,7 +1607,7 @@ export default function PredebitPage({ mode = 'notify' }) {
                             {r.lastExecDesc ? ` - ${r.lastExecDesc}` : ''}
                           </span>
                         ) : r.readOnlyActivity ? '-' : (
-                          <span>Notification {String(r.notifStatus || 'unknown').toUpperCase()} Â· No execution ID</span>
+                          <span>Notification {String(r.notifStatus || 'unknown').toUpperCase()} · No execution ID</span>
                         )}
                       </td>
                     ) : (
@@ -1615,10 +1615,10 @@ export default function PredebitPage({ mode = 'notify' }) {
                         {r.lastNotifId ? (
                           <span title={displayMessage(r.lastNotifRemark) || ''}>
                             <strong>Seq #{r.lastNotifSeq || r.sequenceNumber}</strong>
-                            {' Â· '}For {r.lastNotifExecDate || '-'}
-                            {' Â· '}Sent {formatSentShort(r.lastNotifSentAt)}
-                            {' Â· '}<code>{r.lastNotifId}</code>
-                            {displayMessage(r.lastNotifRemark) && displayMessage(r.lastNotifRemark) !== 'Status Update' ? ` Â· ${displayMessage(r.lastNotifRemark)}` : ''}
+                            {' · '}For {r.lastNotifExecDate || '-'}
+                            {' · '}Sent {formatSentShort(r.lastNotifSentAt)}
+                            {' · '}<code>{r.lastNotifId}</code>
+                            {displayMessage(r.lastNotifRemark) && displayMessage(r.lastNotifRemark) !== 'Status Update' ? ` · ${displayMessage(r.lastNotifRemark)}` : ''}
                           </span>
                         ) : '-'}
                       </td>
@@ -1633,7 +1633,7 @@ export default function PredebitPage({ mode = 'notify' }) {
                           onChange={(e) => setDateOverrides({ ...dateOverrides, [k]: isoToDdMmmYyyy(e.target.value) })}
                         />
                       ) : mode !== 'notify' ? (
-                        <span>{dateOverrides[k] ?? r.NotificationDate ?? 'â€”'}</span>
+                        <span>{dateOverrides[k] ?? r.NotificationDate ?? '—'}</span>
                       ) : (
                         <input
                           className="form-control input-sm"
@@ -1642,7 +1642,7 @@ export default function PredebitPage({ mode = 'notify' }) {
                           value={dateOverrides[k] ?? r.NotificationDate ?? ''}
                         />
                       )}
-                      {r.readOnlyActivity && <div className="text-muted">Report history Â· {r.notifStatus || 'Unknown'} notification</div>}
+                      {r.readOnlyActivity && <div className="text-muted">Report history · {r.notifStatus || 'Unknown'} notification</div>}
                       {mode !== 'notify' && !r.readOnlyActivity && r.isFutureExecDate && (
                         <div style={{ fontSize: 9.5, color: '#1d4ed8', fontWeight: 700, marginTop: 1 }}>
                           SCHEDULED NEXT DAY (EXECUTABLE {r.NotificationDate})
@@ -1660,7 +1660,7 @@ export default function PredebitPage({ mode = 'notify' }) {
                       )}
                       {mode !== 'notify' && !r.readOnlyActivity && !r.isFutureExecDate && !r.isExpiredMandate && !r.isSuperseded && r.isWaiting24h && (
                         <div style={{ fontSize: 9.5, color: '#b45309', fontWeight: 700, marginTop: 1 }}>
-                          WAIT 24H Â· READY AT {r.readyAtDisplay || '24h after notification'}
+                          WAIT 24H · READY AT {r.readyAtDisplay || '24h after notification'}
                         </div>
                       )}
                       {mode === 'execute' && !r.readOnlyActivity && r.execDueReady && String(r.ExecutionStatus || 'pending').toLowerCase() === 'pending' && (

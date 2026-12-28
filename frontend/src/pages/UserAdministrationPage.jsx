@@ -280,7 +280,7 @@ export default function UserAdministrationPage() {
 
                         {showBackDays && (
                           <div className="form-group">
-                            <label className="col-sm-2 control-label">Back Days</label>
+                            <label className="col-sm-2 control-label" style={{ whiteSpace: 'nowrap' }}>Back Days</label>
                             <div className="col-sm-10">
                               <input
                                 type="number" min="0" max="3650" step="1" required
@@ -438,7 +438,7 @@ export default function UserAdministrationPage() {
 
         <div className="col-md-12 col-lg-6 col-sm-12">
           <RapidoPanel
-            title="User Administration Details"
+            title="User List"
             bodyClass="panel-body no-padding partition-green"
             onRefresh={() => loadData()}
           >
@@ -448,15 +448,10 @@ export default function UserAdministrationPage() {
                     <div className="table-responsive">
                       <table
                         className="table table-bordered table-condensed"
-                        style={{
-                          backgroundColor: 'White',
-                          borderColor: '#CC9966',
-                          borderWidth: '1px',
-                          textTransform: 'none',
-                        }}
+                        style={{ textTransform: 'none' }}
                       >
                         <thead>
-                          <tr style={{ backgroundColor: '#DE3E07', color: '#FFFFCC', fontWeight: 'bold' }}>
+                          <tr>
                             <th>User Code</th>
                             <th>User Name</th>
                             <th>Password</th>
@@ -468,26 +463,26 @@ export default function UserAdministrationPage() {
                         <tbody>
                           {users.length === 0 ? (
                             <tr>
-                              <td colSpan={6} style={{ color: '#330099' }}>
+                              <td colSpan={6} className="text-center">
                                 No records Found
                               </td>
                             </tr>
                           ) : (
                             users.map((u) => (
-                              <tr key={u.userCode} style={{ backgroundColor: 'White', color: '#330099' }}>
+                              <tr key={u.userCode}>
                                 <td>{u.userCode}</td>
-                                <td>{u.username}</td>
-                                <td>{u.password}</td>
+                                <td><strong>{u.username}</strong></td>
+                                <td><span className="text-muted">{'••••••••'}</span></td>
                                 <td>{u.groupName}</td>
                                 {canEditRows && (
                                   <td>
                                     <button
                                       type="button"
+                                      className="btn btn-xs btn-info"
                                       onClick={() => handleEdit(u.userCode)}
-                                      style={{ border: 'none', background: 'transparent', padding: 0 }}
                                       title="Edit"
                                     >
-                                      <img src="/img/edit.png" alt="Edit" />
+                                      <i className="fa fa-pencil" aria-hidden="true"></i>
                                     </button>
                                   </td>
                                 )}
@@ -495,11 +490,11 @@ export default function UserAdministrationPage() {
                                   <td>
                                     <button
                                       type="button"
+                                      className="btn btn-xs btn-danger"
                                       onClick={() => handleDelete(u.userCode)}
-                                      style={{ border: 'none', background: 'transparent', padding: 0 }}
                                       title="Delete"
                                     >
-                                      <img src="/img/delete.png" alt="Delete" />
+                                      <i className="fa fa-trash" aria-hidden="true"></i>
                                     </button>
                                   </td>
                                 )}

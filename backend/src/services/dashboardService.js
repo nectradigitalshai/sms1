@@ -177,7 +177,7 @@ async function getBranchWiseRecoverySummary({ home, groupName, userCode, fromDat
   const mapped = rows.map((r) => {
     const t = safeDecimal(r.Total);
     const p = safeDecimal(r.paid);
-    const due = t.minus(p);
+    const due = Decimal.max(0, t.minus(p));
     sumTotal = sumTotal.plus(t);
     sumPaid = sumPaid.plus(p);
     sumDue = sumDue.plus(due);
@@ -397,29 +397,29 @@ async function getReconstructedDashboardBoxes({ username, userCode, branchId = '
       note: 'KPI boxes computed live from purchase_details, memberdetails, loancarduser, and accounts_head.',
     },
     cards: {
-      totalDisLoanAmt: formatMoney(numDisbursed, 0),
-      totalDisbursAmt: formatMoney(numLoanAmt, 0),
-      totalPrincipleAmt: formatMoney(numAllPrinc, 0),
-      totalInterest: formatMoney(numAllInt, 0),
-      totalLoan: formatMoney(numAllPrinc.plus(numAllInt), 0),
-      totalInterestPaid: formatMoney(numIntPaid, 0),
-      totalPrincipalPaid: formatMoney(numPrincPaid, 0),
-      totalPaid: formatMoney(numIntPaid.plus(numPrincPaid), 0),
-      totalInterestDue: formatMoney(numIntDue, 0),
-      totalPrincipalDue: formatMoney(numPrincDue, 0),
-      totalDue: formatMoney(numIntDue.plus(numPrincDue), 0),
+      totalDisLoanAmt: formatCommaMoney(numDisbursed, 0),
+      totalDisbursAmt: formatCommaMoney(numLoanAmt, 0),
+      totalPrincipleAmt: formatCommaMoney(numAllPrinc, 0),
+      totalInterest: formatCommaMoney(numAllInt, 0),
+      totalLoan: formatCommaMoney(numAllPrinc.plus(numAllInt), 0),
+      totalInterestPaid: formatCommaMoney(numIntPaid, 0),
+      totalPrincipalPaid: formatCommaMoney(numPrincPaid, 0),
+      totalPaid: formatCommaMoney(numIntPaid.plus(numPrincPaid), 0),
+      totalInterestDue: formatCommaMoney(numIntDue, 0),
+      totalPrincipalDue: formatCommaMoney(numPrincDue, 0),
+      totalDue: formatCommaMoney(numIntDue.plus(numPrincDue), 0),
       totalMember: String(loanStat.TotalMember || 0),
       yesBankName: bankNames.get(140) || 'Yes Bank',
       unionBankName: bankNames.get(171) || 'Union Bank',
       esafBankName: bankNames.get(227) || 'ESAF Bank',
-      yesBankBalance: formatMoney(yesBank, 0),
-      unionBankBalance: formatMoney(unionBank, 0),
-      esafBankBalance: formatMoney(esafBank, 0),
-      branchBankBalance: formatMoney(bankTotal, 0),
+      yesBankBalance: formatCommaMoney(yesBank, 0),
+      unionBankBalance: formatCommaMoney(unionBank, 0),
+      esafBankBalance: formatCommaMoney(esafBank, 0),
+      branchBankBalance: formatCommaMoney(bankTotal, 0),
       totalBranch: String(branchCountRows[0]?.TotalBranch || 0),
-      totalRecovery: formatMoney(numIntPaid.plus(numPrincPaid), 0),
-      totalOutstanding: formatMoney(numPrincDue, 0),
-      cashBalance: formatMoney(cashTotal, 0),
+      totalRecovery: formatCommaMoney(numIntPaid.plus(numPrincPaid), 0),
+      totalOutstanding: formatCommaMoney(numPrincDue, 0),
+      cashBalance: formatCommaMoney(cashTotal, 0),
       showAdminBanks: scope.isAdmin && (username === 'superadmin' || scope.caller?.roleId === '1'),
     },
     cashSummary: {

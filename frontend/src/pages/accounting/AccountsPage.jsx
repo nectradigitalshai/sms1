@@ -8,10 +8,16 @@ import './AccountsPage.css';
 function accountTitle(name) {
   const title = name.trim().replace(/reciept/ig,'Receipt').replace(/Profit And Loass/i,'Profit and Loss');
   const labels = {
+    'account group list': 'List of Account Groups',
+    'account head report': 'List of Account Heads',
     'cash receipt': 'Receipt Voucher',
     'cash payment': 'Payment Voucher',
+    'branch contra voucher': 'Branch To Branch Fund Transfer',
     'cash receipt voucher report': 'Receipt Voucher Report',
     'cash payment voucher report': 'Payment Voucher Report',
+    'branch to branch transfer report': 'Branch To Branch Fund Transfer Report',
+    'profit and loss': 'Trading & Profit and Loss',
+    'cash & bank balance report': 'Cash/Bank Balance Report',
   };
   return labels[title.toLowerCase()] || title;
 }

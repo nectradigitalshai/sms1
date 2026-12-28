@@ -79,7 +79,7 @@ export default function LoanBranchTransferPage() {
 
   return (
     <div>
-      <PageHeader title="Loan Branch Transfer & Start Date Update" subtitle="Utilities / Transfer & Start Date" />
+      <PageHeader title="Branch Transfer & Start Date Update" subtitle="Utilities / Branch Transfer & Start Date Update" />
       <StatusAlert type={status.type} message={status.message} onClose={() => setStatus({ type: '', message: '' })} />
 
       <div className="panel panel-default">

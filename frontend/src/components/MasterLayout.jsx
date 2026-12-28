@@ -40,6 +40,8 @@ const HIDDEN_NAV_ROUTES = new Set(['/add-center', '/duplicate-recovery-recpt', '
   '/recovery-indiv-fixed', '/recoverycheque',
   '/duplicatedemandpromiss', '/duplicatedeedofguarantee', '/duplicate-pdc-cheque', '/duplicatevernacular',
   '/customer-approval', '/pending-applications', '/approval-collectors', '/approve-collection-by-app', '/new-ledger-approval',
+  '/branch-login-voucher', '/journal-voucher', '/journal-voucher-check-list',
+  '/rpreport', '/rpreport-new', '/trail-balance', '/trail-balance-new', '/accounting/dashboard',
   '/bank-account', '/bank-reciept-voucher', '/bank-receipt-voucher', '/bank-payment-voucher',
   '/balance-sheet', '/balance-sheet-new',
   '/bank-recipt-check-list', '/bank-recipt-check-list-new',

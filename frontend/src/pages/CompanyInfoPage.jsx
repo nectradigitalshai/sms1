@@ -120,7 +120,7 @@ export default function CompanyInfoPage({ pageKey = 'faq' }) {
           <div className="sb-header-actions">
             <Link to="/" className="sb-policy-back">
               <i className="fa fa-arrow-left" aria-hidden="true" />
-              Back to Home
+              <span className="sb-back-text">Back to </span>Home
             </Link>
             <Link to="/login" className="sb-btn-login">
               Login

@@ -275,7 +275,7 @@ async function generateDocumentPrint(type, params = {}) {
   if (type === 'insu-recpt') {
     const { m, netDisbursal } = await fetchCustomerBundle(memId, appNo);
     const body = `
-      <div class="doc-title">Loan Insurance / Disbursement Receipt</div>
+      <div class="doc-title">Loan Receipt</div>
       <table class="tbl">
         <tr><th>Member ID</th><td>${esc(m.Member_Id)}</td><th>Application No</th><td>${esc(m.appNo)}</td></tr>
         <tr><th>Member Name</th><td>${esc(m.Name)}</td><th>Branch</th><td>${esc(m.Branch)}</td></tr>

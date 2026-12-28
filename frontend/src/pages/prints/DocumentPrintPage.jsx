@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../../api/client';
 
 const TYPE_META = {
-  'insu-recpt': { title: 'Loan Insurance / Fee Receipt', mode: 'member' },
+  'insu-recpt': { title: 'Loan Receipt', mode: 'member' },
   'recovery-recpt': { title: 'Center Loan Recovery Receipt', mode: 'centerDate' },
   'individual-receipt': { title: 'Individual Recovery Receipt', mode: 'receipt' },
   noc: { title: 'No Dues Certificate (NOC)', mode: 'loan' },

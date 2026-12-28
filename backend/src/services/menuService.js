@@ -4,7 +4,7 @@ const { pool } = require('../config/db');
 
 // Removed legacy manual approval screens: Loan Registration flows directly into Disbursement.
 // Match the links offered in Assign Permission. Retired grants stay inert.
-const retiredIds = new Set([17,23,24,1091,1111,2001,2002,2003,2004,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2124,2125,2126,2131,10,11,50,54,58,1066,3,1113,1112,13,14,1104,2121,1120,59,63,64,65,1065,41,48,49,1088,1089]);
+const retiredIds = new Set([17,23,24,1091,1111,2001,2002,2003,2004,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2030,2031,2041,2042,2043,2044,2124,2125,2126,2131,10,11,50,54,58,1066,3,1113,1112,13,14,1104,2121,1120,59,63,64,65,1065,41,48,49,1088,1089]);
 function assignable(menuId,urlId) {
   return Number(menuId) !== 9 && !retiredIds.has(Number(urlId));
 }
@@ -32,6 +32,12 @@ const HIDDEN_MENU_URLS = new Set([
   'agentmaster.aspx',
   'collectorregistration.aspx',
   'callingentry.aspx',
+  'recoveryindivfixed.aspx',
+  'recoverycheque.aspx',
+  'duplicatedemandpromiss.aspx',
+  'duplicatedeedofguarantee.aspx',
+  'duplicatepdccheque.aspx',
+  'duplicatevernacular.aspx',
 ]);
 
 /**

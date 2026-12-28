@@ -234,6 +234,8 @@ export default function MasterLayout({ children }) {
         <div className="nd-footer-inner">
           <span className="nd-footer-copy">
             &copy; {new Date().getFullYear()} {company?.name || 'Superbond Micro Services Foundation'}. All rights reserved.
+            {' '}<span className="nd-footer-sep" aria-hidden="true">|</span>{' '}
+            <span className="nd-footer-credit">Designed &amp; Developed by Aryanexplus Technologies Pvt. Ltd.</span>
           </span>
           <button type="button" className="nd-footer-top" onClick={scrollTop} aria-label="Back to top">
             <i className="fa fa-chevron-up" aria-hidden="true"></i>

@@ -623,7 +623,10 @@ export default function WebsitePage() {
         </div>
         <div className="sb-footer-bottom">
           <div className="sb-container sb-footer-bottom-inner">
-            <span>&copy; {new Date().getFullYear()} {brandName}. All rights reserved.</span>
+            <div className="sb-footer-legal">
+              <span>&copy; {new Date().getFullYear()} {brandName}. All rights reserved.</span>
+              <span className="sb-footer-credit">Designed &amp; Developed by Aryanexplus Technologies Pvt. Ltd.</span>
+            </div>
             <button
               type="button"
               className="sb-top-btn"

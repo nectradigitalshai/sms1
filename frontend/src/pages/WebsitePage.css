@@ -1111,6 +1111,18 @@
   font-weight: 500;
 }
 
+.sb-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.sb-footer-credit {
+  color: #ffd1e6;
+  font-weight: 600;
+}
+
 .sb-top-btn {
   width: 36px;
   height: 36px;

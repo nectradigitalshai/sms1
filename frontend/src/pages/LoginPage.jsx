@@ -153,6 +153,9 @@ export default function LoginPage() {
             <div className="copyright">
               <center>
                 Copyright &copy; 2026 <span>{company?.name || 'Superbond Micro Services Foundation'}</span>. All Rights Reserved.
+                <div style={{ marginTop: 4, fontSize: 11.5, fontWeight: 600, color: '#542285' }}>
+                  Designed &amp; Developed by Aryanexplus Technologies Pvt. Ltd.
+                </div>
               </center>
             </div>
           </div>

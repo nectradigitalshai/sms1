@@ -1522,9 +1522,13 @@
     box-shadow: 0 -4px 18px rgba(34, 12, 68, 0.26) !important;
   }
 
-  .nd-workspace .nd-footer-sep {
-    opacity: 0.55;
-    margin-inline: 4px;
+  .nd-workspace .nd-footer-copy {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 16px;
   }
 
   .nd-workspace .nd-footer-credit {

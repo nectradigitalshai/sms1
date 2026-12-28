@@ -26,7 +26,9 @@ pm2 startOrReload ecosystem.sms1.config.js --update-env
 pm2 save
 
 echo "==> Health check..."
-sleep 2
-curl -fsS http://127.0.0.1:3001/api/health && echo ""
-curl -fsS -H "Host: $DOMAIN" http://127.0.0.1/api/health && echo ""
+for url in http://127.0.0.1:3001/api/health "https://$DOMAIN/api/health"; do
+  curl --retry 5 --retry-connrefused --retry-delay 2 --max-time 10 -fsS "$url" |
+    node -e 'const r=JSON.parse(require("fs").readFileSync(0,"utf8")); if(r.ok!==true || r.service!=="nirmaldhara-backend") process.exit(1)'
+done
+curl -fsS --max-time 15 "https://$DOMAIN/login" | grep -F 'Superbond Micro Services Foundation'
 echo "SYNC COMPLETE!"

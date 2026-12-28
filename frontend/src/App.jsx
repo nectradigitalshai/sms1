@@ -14,6 +14,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const DashboardNewPage = lazy(() => import('./pages/DashboardNewPage'));
 const ReportLinkPage = lazy(() => import('./pages/ReportLinkPage'));
 const WebsitePage = lazy(() => import('./pages/WebsitePage'));
+const CompanyInfoPage = lazy(() => import('./pages/CompanyInfoPage'));
 const CompanyDetPage = lazy(() => import('./pages/masters/CompanyDetPage'));
 const AddBranchPage = lazy(() => import('./pages/masters/AddBranchPage'));
 const AddDesignationPage = lazy(() => import('./pages/masters/AddDesignationPage'));
@@ -135,6 +136,12 @@ export default function App() {
           <Route path="/website" element={<WebsitePage />} />
           <Route path="/website/:legacyPage" element={<WebsitePage />} />
           <Route path="/Website/Default.aspx" element={<Navigate to="/website" replace />} />
+          <Route path="/faq" element={<CompanyInfoPage pageKey="faq" />} />
+          <Route path="/privacy-policy" element={<CompanyInfoPage pageKey="privacy-policy" />} />
+          <Route path="/terms-and-conditions" element={<CompanyInfoPage pageKey="terms-and-conditions" />} />
+          <Route path="/refund-cancellation-policy" element={<CompanyInfoPage pageKey="refund-cancellation-policy" />} />
+          <Route path="/grievance-redressal" element={<CompanyInfoPage pageKey="grievance-redressal" />} />
+          <Route path="/disclaimer" element={<CompanyInfoPage pageKey="disclaimer" />} />
 
           <Route
             path="/dashboard"

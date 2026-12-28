@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { SiteFooter } from './CompanyInfoPage';
 import './WebsitePage.css';
 
 const ABOUT_LINKS = [
@@ -118,6 +119,7 @@ const GALLERY = [
 
 export default function WebsitePage() {
   const { company } = useAuth();
+  const { hash } = useLocation();
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [lightbox, setLightbox] = useState(null);
@@ -133,6 +135,15 @@ export default function WebsitePage() {
     document.title = brandName;
     document.body.className = '';
   }, [brandName]);
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.replace(/^#/, '');
+    const timer = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [hash]);
 
   useEffect(() => {
     function handleOutside(e) {
@@ -582,62 +593,7 @@ export default function WebsitePage() {
       </main>
 
       {/* Footer */}
-      <footer className="sb-site-footer">
-        <div className="sb-container sb-footer-grid">
-          <div>
-            <a href="#home" className="sb-footer-brand">
-              <img src="/Images/superbond-mark.png" alt="Superbond logo" />
-              <div>
-                <strong>Superbond</strong>
-                <small>Micro Services Foundation</small>
-              </div>
-            </a>
-            <p>
-              Small loans. Big beginnings. Supporting community enterprises with transparent credit
-              and modern digital servicing.
-            </p>
-          </div>
-          <div>
-            <h4>Quick Links</h4>
-            <ul className="sb-footer-links">
-              <li><a href="#home">Home</a></li>
-              <li><a href="#about">About Us</a></li>
-              <li><a href="#impact">Commitments</a></li>
-              <li><a href="#gallery">Gallery</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4>Services</h4>
-            <ul className="sb-footer-links">
-              <li><a href="#services">Micro Business Loans</a></li>
-              <li><a href="#services">Group &amp; Individual Support</a></li>
-              <li><a href="#services">Flexible EMI Plans</a></li>
-              <li><Link to="/login">Admin &amp; Branch Login</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4>Head Office</h4>
-            <p>{officeAddress}</p>
-            <p style={{ marginTop: 10 }}>Mon – Sat · 10:00 AM – 6:00 PM IST</p>
-          </div>
-        </div>
-        <div className="sb-footer-bottom">
-          <div className="sb-container sb-footer-bottom-inner">
-            <div className="sb-footer-legal">
-              <span>&copy; {new Date().getFullYear()} {brandName}. All rights reserved.</span>
-              <span className="sb-footer-credit">Designed &amp; Developed by Aryanexplus Technologies Pvt. Ltd.</span>
-            </div>
-            <button
-              type="button"
-              className="sb-top-btn"
-              aria-label="Back to top"
-              onClick={scrollToTop}
-            >
-              <i className="fa fa-chevron-up" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter brandName={brandName} officeAddress={officeAddress} onTop={scrollToTop} />
 
       {lightbox && (
         <div

@@ -882,6 +882,12 @@
     font-family: var(--sb-font-display) !important;
     font-weight: 800 !important;
   }
+  .nd-workspace .acc-directory h2 small {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    border: 1px solid rgba(255, 255, 255, 0.38) !important;
+    font-weight: 800 !important;
+  }
   .nd-workspace .acc-directory .acc-groups a {
     color: var(--sb-ink) !important;
     font-weight: 600 !important;

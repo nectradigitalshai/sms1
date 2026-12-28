@@ -1575,6 +1575,436 @@
     padding: 14px 16px 8px !important;
     line-height: 1.45 !important;
   }
+
+  /* ===================================================================
+     8. UNIVERSAL RESPONSIVE SYSTEM (Mobile · Tablet · Laptop · Desktop · TV/4K)
+     =================================================================== */
+  html,
+  body,
+  .nd-workspace {
+    max-width: 100%;
+    overflow-x: clip !important;
+  }
+  .nd-workspace .main-content {
+    padding-bottom: 84px !important;
+    min-width: 0;
+  }
+  .nd-workspace :is(.panel-body, .table-responsive, .nd-rpt-grid-wrap, .rvbox) {
+    max-width: 100%;
+  }
+  .nd-workspace .table-responsive,
+  .nd-workspace .nd-rpt-grid-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nd-workspace .nd-app-nav .nd-app-toggle {
+    font-family: var(--sb-font-display) !important;
+    font-weight: 700 !important;
+    font-size: 13.5px !important;
+    color: #ffffff !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
+    border-radius: 10px !important;
+    padding: 7px 14px !important;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 0 rgba(24, 6, 48, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  }
+
+  /* Compact Laptops (1161px – 1380px): keep all 10 nav pills on 1 clean row */
+  @media (min-width: 1161px) and (max-width: 1380px) {
+    .nd-workspace .nd-app-links > li > :is(a, button) {
+      padding: 6px 9px !important;
+      font-size: 12px !important;
+      gap: 4px !important;
+    }
+    .nd-workspace .nd-menu-label {
+      gap: 5px !important;
+    }
+    .nd-workspace .nd-menu-label svg {
+      width: 15px !important;
+      height: 15px !important;
+    }
+  }
+
+  /* Tablet & Mobile Navigation Drawer (<= 1160px) */
+  @media (max-width: 1160px) {
+    .nd-workspace .nd-app-nav {
+      padding: 8px 14px !important;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nd-workspace .nd-app-links.is-expanded {
+      width: 100%;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 6px;
+      padding: 10px;
+      margin-top: 4px;
+      border-radius: 12px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .nd-workspace .nd-app-links > li {
+      min-width: 0;
+    }
+    .nd-workspace .nd-app-links > li > :is(a, button) {
+      width: 100%;
+      justify-content: space-between;
+      padding: 9px 12px !important;
+      font-size: 13.5px !important;
+    }
+    .nd-workspace .nd-app-links .nd-app-popover:not([hidden]) {
+      position: static !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-height: 44vh;
+      overflow-y: auto;
+      margin-top: 6px !important;
+      box-shadow: none !important;
+      border-radius: 10px !important;
+    }
+    .nd-workspace .ahm header {
+      flex-wrap: wrap !important;
+    }
+    .nd-workspace .ahm header h1 {
+      border-left: none !important;
+      padding-left: 0 !important;
+      flex: 1 1 100% !important;
+    }
+  }
+
+  /* Tablet (768px – 1023px) */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .nd-workspace .nd-stat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    .nd-workspace .nd-brand-message {
+      margin-left: 12px !important;
+      padding-left: 12px !important;
+      font-size: 13.5px !important;
+    }
+    .nd-workspace .nd-brand-message small {
+      font-size: 12px !important;
+    }
+    .nd-workspace .rvreport .rvstats {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .nd-workspace .nd-dashboard-aligned > div {
+      padding-inline: 0 !important;
+    }
+  }
+
+  /* Phones & Small Tablets (<= 767px) */
+  @media (max-width: 767px) {
+    .nd-workspace .nd-brand {
+      padding: 8px 12px !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+    }
+    .nd-workspace .nd-brand-name {
+      font-size: 17px !important;
+      gap: 7px !important;
+      min-width: 0;
+    }
+    .nd-workspace .nd-brand-name img {
+      height: 34px !important;
+    }
+    .nd-workspace .nd-brand-name small {
+      font-size: 10.5px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 44vw;
+      display: block;
+    }
+    .nd-workspace .nd-brand-message {
+      display: none !important;
+    }
+    .nd-workspace .nd-brand .nd-app-account > button {
+      padding: 4px 10px 4px 6px !important;
+      font-size: 11.5px !important;
+    }
+    .nd-workspace .nd-brand .nd-app-account > button span {
+      max-width: 82px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .nd-workspace .nd-app-links.is-expanded {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .nd-page-content {
+      padding-inline: 10px !important;
+      padding-top: 10px !important;
+      padding-bottom: 18px !important;
+    }
+    .nd-workspace :is(.nd-reg-topbar, .page-header) {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 6px !important;
+    }
+    .nd-workspace :is(.nd-reg-heading, .page-header h3, .nd-lc-heading) {
+      font-size: 18px !important;
+      line-height: 1.25 !important;
+    }
+    .nd-workspace .nd-home .home-banner {
+      font-size: 22px !important;
+      padding: 10px 14px !important;
+      border-radius: 12px !important;
+    }
+    .nd-workspace .nd-stat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .nd-workspace #home-summary .nd-stat-grid .stat-card {
+      padding: 10px 8px 10px 44px !important;
+      min-height: 68px !important;
+    }
+    .nd-workspace #home-summary .nd-stat-grid .stat-card .stat-value {
+      font-size: 16px !important;
+    }
+    .nd-workspace .nd-dashboard-date-row {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .nd-workspace .nd-dashboard-date-row .btn {
+      width: 100% !important;
+      min-height: 40px;
+    }
+    .nd-workspace .nd-recovery-totals {
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+    }
+    .nd-workspace .nd-rpt-filter-bar,
+    .nd-workspace .nd-predebit.mandate-queue .nd-predebit-filters {
+      padding: 12px !important;
+      gap: 10px !important;
+    }
+    .nd-workspace .nd-rpt-filter-group,
+    .nd-workspace .nd-rpt-filter-group.compact {
+      flex: 1 1 100% !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 4px !important;
+    }
+    .nd-workspace .nd-rpt-filter-bar .nd-rpt-btn-search {
+      width: 100% !important;
+      min-height: 40px;
+    }
+    .nd-workspace .nd-rpt-meta-bar {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 4px !important;
+    }
+    .nd-workspace .nd-rpt-card-head {
+      padding: 10px 12px !important;
+    }
+    .nd-workspace .loan-account-filters {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .nd-disb-branch-row {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 6px !important;
+    }
+    .nd-workspace .nd-disb-branch-ctrl {
+      max-width: 100% !important;
+    }
+    .nd-workspace .ahm form {
+      grid-template-columns: 1fr !important;
+      padding: 12px !important;
+    }
+    .nd-workspace .ahm header {
+      margin: 0 0 12px !important;
+      padding: 10px !important;
+    }
+    .nd-workspace .ahm header span {
+      font-size: 11px !important;
+    }
+    .nd-workspace .lr19 header,
+    .nd-workspace .lr19 header form {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+    .nd-workspace .lr-export-group {
+      margin-top: 6px !important;
+      flex-wrap: wrap !important;
+      width: 100%;
+    }
+    .nd-workspace .lr-export-group button {
+      flex: 1 1 auto;
+    }
+    .nd-workspace .lr-cards {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .rvreport header {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+    }
+    .nd-workspace .rvreport .rvstats {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .rvreport form {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .pv.voucher-new .voucher-top,
+    .nd-workspace .pv.receipt-new .voucher-top {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      padding: 14px !important;
+      gap: 12px !important;
+    }
+    .nd-workspace .pv.voucher-new .voucher-top h1,
+    .nd-workspace .pv.receipt-new .voucher-top h1 {
+      font-size: 22px !important;
+    }
+    .nd-workspace .pv.voucher-new .voucher-find,
+    .nd-workspace .pv.receipt-new .voucher-find {
+      width: 100% !important;
+    }
+    .nd-workspace .pv.voucher-new .voucher-fields,
+    .nd-workspace .pv.receipt-new .voucher-fields {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .pv.voucher-new .voucher-fields > *,
+    .nd-workspace .pv.receipt-new .voucher-fields > * {
+      grid-column: auto !important;
+    }
+    .nd-workspace :is(.form-control, select.form-control, .nd-s2-trigger, input[type='date'], input[type='search']) {
+      min-height: 40px;
+      font-size: 14px;
+    }
+    .nd-workspace .cash-pl form {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .cash-pl .pl-tiles {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace footer.nd-workspace-footer {
+      padding: 8px 12px !important;
+      font-size: 11px !important;
+    }
+    .nd-workspace .nd-footer-copy {
+      line-height: 1.3;
+      max-width: calc(100% - 44px);
+    }
+    body.lock-screen .main-login {
+      padding: 16px !important;
+    }
+    body.lock-screen .box-ls {
+      margin: 12px auto !important;
+      width: 100% !important;
+      max-width: 420px !important;
+      padding: 14px !important;
+    }
+    body.lock-screen .imglogo {
+      width: min(230px, 72vw) !important;
+    }
+  }
+
+  /* Extra-narrow phones (<= 420px) */
+  @media (max-width: 420px) {
+    .nd-workspace .nd-stat-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .nd-workspace .nd-brand-name small {
+      display: none !important;
+    }
+    .nd-workspace .nd-brand .nd-app-account > button span {
+      max-width: 64px;
+    }
+  }
+
+  /* Large Desktop (1600px – 1919px) */
+  @media (min-width: 1600px) {
+    .nd-workspace .nd-page-content {
+      padding-inline: 28px !important;
+    }
+    .nd-workspace .nd-app-links > li > :is(a, button) {
+      padding: 7px 15px !important;
+      font-size: 13.5px !important;
+    }
+  }
+
+  /* Full HD Desktop / Smart TV (1920px – 2559px) */
+  @media (min-width: 1920px) {
+    html,
+    body,
+    .nd-workspace {
+      font-size: 15.5px !important;
+    }
+    .nd-workspace .nd-brand,
+    .nd-workspace .nd-app-links,
+    .nd-workspace .nd-page-content,
+    .nd-workspace .nd-footer-inner {
+      max-width: 1920px;
+      margin-inline: auto;
+    }
+    .nd-workspace .nd-page-content {
+      padding-inline: 36px !important;
+      padding-top: 18px !important;
+    }
+    .nd-workspace .nd-app-links > li > :is(a, button) {
+      padding: 8px 17px !important;
+      font-size: 14.5px !important;
+    }
+    .nd-workspace #home-summary .nd-stat-grid .stat-card .stat-value {
+      font-size: 24px !important;
+    }
+    .nd-workspace .table,
+    .nd-workspace .nd-rpt-grid {
+      font-size: 13.5px !important;
+    }
+  }
+
+  /* 2K / 4K TV & Ultrawide (>= 2560px) */
+  @media (min-width: 2560px) {
+    html,
+    body,
+    .nd-workspace {
+      font-size: 18px !important;
+    }
+    .nd-workspace .nd-brand,
+    .nd-workspace .nd-app-links,
+    .nd-workspace .nd-page-content,
+    .nd-workspace .nd-footer-inner {
+      max-width: 2360px;
+      margin-inline: auto;
+    }
+    .nd-workspace .nd-brand-name img {
+      height: 56px !important;
+    }
+    .nd-workspace .nd-brand-name {
+      font-size: 28px !important;
+    }
+    .nd-workspace .nd-app-links > li > :is(a, button) {
+      padding: 10px 20px !important;
+      font-size: 16.5px !important;
+    }
+    .nd-workspace .nd-home .home-banner {
+      font-size: 46px !important;
+      padding: 14px 28px !important;
+    }
+    .nd-workspace #home-summary .nd-stat-grid .stat-card {
+      min-height: 88px !important;
+    }
+    .nd-workspace #home-summary .nd-stat-grid .stat-card .stat-value {
+      font-size: 28px !important;
+    }
+    .nd-workspace .table,
+    .nd-workspace .nd-rpt-grid {
+      font-size: 15.5px !important;
+    }
+  }
 }
 
 @media print {

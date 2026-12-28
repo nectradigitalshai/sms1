@@ -31,6 +31,7 @@ function MenuLabel({ name }) {
 }
 
 const HIDDEN_NAV_ROUTES = new Set(['/add-center', '/duplicate-recovery-recpt', '/extra-amount', '/extraamount',
+  '/add-plan', '/addplanloanemi', '/allot-loan-to-collector', '/other-master', '/add-plan-loan', '/fees-master',
   '/bank-account', '/bank-reciept-voucher', '/bank-receipt-voucher', '/bank-payment-voucher',
   '/balance-sheet', '/balance-sheet-new',
   '/bank-recipt-check-list', '/bank-recipt-check-list-new',

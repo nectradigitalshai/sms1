@@ -12,18 +12,18 @@ const ABOUT_LINKS = [
 const SERVICE_LINKS = [
   { href: '#services', icon: 'fa-briefcase', label: 'Micro Business Loans' },
   { href: '#services', icon: 'fa-users', label: 'Group & Individual Support' },
-  { href: '#services', icon: 'fa-calendar-check-o', label: 'Flexible EMI Repayment' },
+  { href: '#services', icon: 'fa-calendar', label: 'Flexible EMI Repayment' },
   { href: '#services', icon: 'fa-file-text-o', label: 'Digital Loan Servicing' },
 ];
 
 const HIGHLIGHTS = [
   {
-    icon: 'fa-handshake-o',
+    icon: 'fa-thumbs-o-up',
     title: 'Simple & Transparent',
     desc: 'Clear schedules, upfront loan terms, and dedicated local guidance at every step.',
   },
   {
-    icon: 'fa-calendar-check-o',
+    icon: 'fa-calendar',
     title: 'Flexible EMI Plans',
     desc: 'Structured repayment options tailored for small businesses and working households.',
   },

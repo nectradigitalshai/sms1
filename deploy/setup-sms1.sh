@@ -34,7 +34,7 @@ sudo chown -R "$USER:$USER" "$LOG_DIR" "$APP_DIR/backend/uploads"
 
 echo "==> [3/6] Checking backend/.env..."
 if [ ! -f "$APP_DIR/backend/.env" ]; then
-  cp "$APP_DIR/deploy/.env.sms1.example" "$APP_DIR/backend/.env"
+  cp "$APP_DIR/deploy/env.sms1.template" "$APP_DIR/backend/.env"
   RAND_SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
   sed -i "s/REPLACE_WITH_64_CHAR_RANDOM_HEX/$RAND_SECRET/" "$APP_DIR/backend/.env"
   echo "IMPORTANT: Edit $APP_DIR/backend/.env with DB_USER, DB_PASSWORD, DB_NAME=superbond_sms1, then re-run this script."

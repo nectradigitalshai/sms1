@@ -39,6 +39,7 @@ const HIDDEN_NAV_ROUTES = new Set(['/add-center', '/duplicate-recovery-recpt', '
   '/collector-registration', '/calling-entry',
   '/recovery-indiv-fixed', '/recoverycheque',
   '/duplicatedemandpromiss', '/duplicatedeedofguarantee', '/duplicate-pdc-cheque', '/duplicatevernacular',
+  '/customer-approval', '/pending-applications', '/approval-collectors', '/approve-collection-by-app', '/new-ledger-approval',
   '/bank-account', '/bank-reciept-voucher', '/bank-receipt-voucher', '/bank-payment-voucher',
   '/balance-sheet', '/balance-sheet-new',
   '/bank-recipt-check-list', '/bank-recipt-check-list-new',
@@ -171,6 +172,7 @@ export default function MasterLayout({ children }) {
               if (String(user?.roleId ?? user?.Role_Id) === '1' && user.username?.toLowerCase() === 'superadmin' && /^master$/i.test(String(item.menu).trim())) {
                 links.push({ urlId: 'bank-update', url: '/bank-update', urlName: 'Bank Update' });
               }
+              if (Number(item.mId) === 10 || /^approval$/i.test(String(item.menu || '').trim())) return null;
               if (isHiddenNavRoute(target) || (item.children?.length && !links.length)) return null;
               if (/^accounts$/i.test(item.menu.trim()) && links.length) {
                 const inAccounts = location.pathname === '/accounts' || links.some((sub) => location.pathname.toLowerCase() === toReactRoute(sub.url).split('?')[0].toLowerCase());

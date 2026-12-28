@@ -4,9 +4,10 @@ const { pool } = require('../config/db');
 
 // Removed legacy manual approval screens: Loan Registration flows directly into Disbursement.
 // Match the links offered in Assign Permission. Retired grants stay inert.
-const retiredIds = new Set([17,23,24,1091,1111,2001,2002,2003,2004,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2030,2031,2041,2042,2043,2044,2124,2125,2126,2131,10,11,50,54,58,1066,3,1113,1112,13,14,1104,2121,1120,59,63,64,65,1065,41,48,49,1088,1089]);
+const retiredIds = new Set([17,23,24,1091,1111,2001,2002,2003,2004,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2030,2031,2041,2042,2043,2044,2060,2061,2062,2063,2064,2124,2125,2126,2131,10,11,50,54,58,1066,3,1113,1112,13,14,1104,2121,1120,59,63,64,65,1065,41,48,49,1088,1089]);
+const RETIRED_MENU_IDS = new Set([9, 10]);
 function assignable(menuId,urlId) {
-  return Number(menuId) !== 9 && !retiredIds.has(Number(urlId));
+  return !RETIRED_MENU_IDS.has(Number(menuId)) && !retiredIds.has(Number(urlId));
 }
 const HIDDEN_MENU_URLS = new Set([
   'documentuploadapproval.aspx',
@@ -38,6 +39,11 @@ const HIDDEN_MENU_URLS = new Set([
   'duplicatedeedofguarantee.aspx',
   'duplicatepdccheque.aspx',
   'duplicatevernacular.aspx',
+  'customerapproval.aspx',
+  'pendingapplications.aspx',
+  'approvalcollectors.aspx',
+  'approvecollectionbyapp.aspx',
+  'newledgerapproval.aspx',
 ]);
 
 /**
@@ -104,6 +110,7 @@ async function getMenuForUser(roleId, userid) {
       children: byMenu.get(m.M_ID) || [],
     }))
     .filter((item) => {
+      if (RETIRED_MENU_IDS.has(Number(item.mId))) return false;
       const hasUrl = item.url && item.url !== '#';
       return hasUrl || item.children.length > 0;
     });

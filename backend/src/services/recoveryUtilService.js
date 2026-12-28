@@ -63,9 +63,10 @@ function formatVoucherDisplayId(row) {
   return `ID-${row.Id}`;
 }
 
-async function getReversePaymentDates(branchId, loanId, username = '', { fromDate = '', toDate = '' } = {}) {
+async function getReversePaymentDates(branchId, loanId, username = '', { fromDate = '', toDate = '', customerId = '' } = {}) {
   const cleanBranch = String(branchId || '').trim();
   const cleanLoan = String(loanId || '').trim();
+  const cleanCustomer = String(customerId || '').trim();
   const scope = username
     ? await resolveCallerBranchScope(username, cleanBranch || 'All', { defaultToFirst: false })
     : null;
@@ -88,11 +89,21 @@ async function getReversePaymentDates(branchId, loanId, username = '', { fromDat
   const conds = ['1=1'];
   const params = [];
 
-  if (cleanLoan && cleanLoan.toUpperCase() !== 'ALL') {
+  const hasLoan = Boolean(cleanLoan && cleanLoan.toUpperCase() !== 'ALL');
+  const hasCustomer = Boolean(cleanCustomer && cleanCustomer.toUpperCase() !== 'ALL');
+
+  if (hasLoan) {
     conds.push('p.loan_id = ?');
     params.push(cleanLoan);
     if (cleanBranch && cleanBranch !== 'All') {
       conds.push('(p.Branch_ID = ? OR pd.Branch_ID COLLATE utf8mb4_general_ci = ?)');
+      params.push(cleanBranch, cleanBranch);
+    }
+  } else if (hasCustomer) {
+    conds.push('(TRIM(p.mem_id COLLATE utf8mb4_general_ci) = ? OR TRIM(pd.Member_id COLLATE utf8mb4_general_ci) = ?)');
+    params.push(cleanCustomer, cleanCustomer);
+    if (cleanBranch && cleanBranch !== 'All') {
+      conds.push("(pd.Branch_ID COLLATE utf8mb4_general_ci = ? OR (IFNULL(pd.Branch_ID, '') = '' AND p.Branch_ID = ?))");
       params.push(cleanBranch, cleanBranch);
     }
   } else {
@@ -115,7 +126,7 @@ async function getReversePaymentDates(branchId, loanId, username = '', { fromDat
     }
   }
 
-  const limitSql = cleanLoan && cleanLoan.toUpperCase() !== 'ALL' ? '' : ' LIMIT 500';
+  const limitSql = (hasLoan || hasCustomer) ? '' : ' LIMIT 500';
   const sql = `SELECT p.Id, p.mem_id, p.loan_id, p.Branch_ID,
                       DATE_FORMAT(p.payment_date, '%Y-%m-%d') AS InsDate,
                       UPPER(DATE_FORMAT(p.payment_date, '%d-%b-%Y')) AS InsDate1,

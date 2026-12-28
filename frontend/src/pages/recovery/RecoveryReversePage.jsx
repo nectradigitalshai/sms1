@@ -56,7 +56,9 @@ export default function RecoveryReversePage() {
   const [branches, setBranches] = useState([]);
   const [branchId, setBranchId] = useState('');
   const [loans, setLoans] = useState([]);
-  const [loanId, setLoanId] = useState('ALL');
+  const [branchRowLoans, setBranchRowLoans] = useState([]);
+  const [customerId, setCustomerId] = useState('');
+  const [loanId, setLoanId] = useState('');
   const [rows, setRows] = useState([]);
   const [quickFilter, setQuickFilter] = useState('');
   const [loadingRows, setLoadingRows] = useState(false);
@@ -95,7 +97,7 @@ export default function RecoveryReversePage() {
       });
   }, [branchId]);
 
-  const fetchRows = useCallback(async (targetBranchId, targetLoanId) => {
+  const fetchRows = useCallback(async (targetBranchId, targetLoanId, targetCustomerId) => {
     if (!targetBranchId) {
       setRows([]);
       return;
@@ -103,11 +105,23 @@ export default function RecoveryReversePage() {
     const seq = ++rowSeqRef.current;
     setLoadingRows(true);
     try {
-      const res = await apiFetch(
-        `/api/recovery/utils/reverse-dates?branchId=${encodeURIComponent(targetBranchId)}&loanId=${encodeURIComponent(targetLoanId || 'ALL')}`
-      );
+      const qs = new URLSearchParams({
+        branchId: targetBranchId,
+        loanId: targetLoanId || 'ALL',
+      });
+      if (targetCustomerId) qs.set('customerId', targetCustomerId);
+      const res = await apiFetch(`/api/recovery/utils/reverse-dates?${qs.toString()}`);
       if (rowSeqRef.current !== seq) return;
-      setRows(res.rows || []);
+      const list = res.rows || [];
+      setRows(list);
+      if (!targetCustomerId && (!targetLoanId || targetLoanId === 'ALL')) {
+        setBranchRowLoans(list.map((r) => ({
+          LoanId: String(r.loanId || '').trim(),
+          Member_id: String(r.customerId || '').trim(),
+          Name: String(r.customerName || '').trim(),
+          LoanName: [r.loanId, r.customerId, r.customerName].filter(Boolean).join(' / '),
+        })).filter((x) => x.LoanId));
+      }
     } catch (err) {
       if (rowSeqRef.current !== seq) return;
       setStatus({ type: 'danger', message: err.message });
@@ -118,21 +132,73 @@ export default function RecoveryReversePage() {
   }, []);
 
   useEffect(() => {
-    fetchRows(branchId, loanId);
-  }, [branchId, loanId, fetchRows]);
+    fetchRows(branchId, loanId, customerId);
+  }, [branchId, loanId, customerId, fetchRows]);
 
   const branchOpts = useMemo(
     () => branches.map((b) => ({ value: String(b.Branch_ID), label: String(b.Branch || b.Branch_ID).toUpperCase() })),
     [branches]
   );
 
+  const allBranchLoans = useMemo(() => {
+    const map = new Map();
+    for (const l of loans) {
+      const id = String(l.LoanId || '').trim();
+      if (id && !map.has(id)) map.set(id, l);
+    }
+    for (const l of branchRowLoans) {
+      const id = String(l.LoanId || '').trim();
+      if (id && !map.has(id)) map.set(id, l);
+    }
+    return Array.from(map.values()).sort((a, b) => String(b.LoanId).localeCompare(String(a.LoanId)));
+  }, [loans, branchRowLoans]);
+
+  const customerOpts = useMemo(() => {
+    const map = new Map();
+    for (const l of allBranchLoans) {
+      const cid = String(l.Member_id || '').trim();
+      if (!cid || map.has(cid)) continue;
+      const name = String(l.Name || '').trim().toUpperCase();
+      map.set(cid, name ? `${cid} / ${name}` : cid);
+    }
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([value, label]) => ({ value, label }));
+  }, [allBranchLoans]);
+
+  const customerLoans = useMemo(() => {
+    if (!customerId) return allBranchLoans;
+    return allBranchLoans.filter((l) => String(l.Member_id || '').trim() === customerId);
+  }, [allBranchLoans, customerId]);
+
   const loanOpts = useMemo(
-    () => [
-      { value: 'ALL', label: '-- ALL BRANCH LOANS (RECENT 500 RECEIPTS) --' },
-      ...loans.map((l) => ({ value: String(l.LoanId), label: String(l.LoanName || l.LoanId).toUpperCase() })),
-    ],
-    [loans]
+    () => customerLoans.map((l) => ({
+      value: String(l.LoanId),
+      label: String(l.LoanName || l.LoanId).toUpperCase(),
+    })),
+    [customerLoans]
   );
+
+  function handleCustomerChange(val) {
+    const nextCustomer = String(val || '').trim();
+    setCustomerId(nextCustomer);
+    setQuickFilter('');
+    if (!nextCustomer) {
+      setLoanId('');
+      return;
+    }
+    const matched = allBranchLoans.filter((l) => String(l.Member_id || '').trim() === nextCustomer);
+    setLoanId(matched.length === 1 ? String(matched[0].LoanId) : '');
+  }
+
+  function handleLoanChange(val) {
+    const nextLoan = String(val || '').trim();
+    setLoanId(nextLoan);
+    if (nextLoan) {
+      const found = allBranchLoans.find((l) => String(l.LoanId) === nextLoan);
+      if (found?.Member_id) setCustomerId(String(found.Member_id).trim());
+    }
+  }
 
   const filteredRows = useMemo(() => {
     const q = quickFilter.trim().toLowerCase();
@@ -170,7 +236,7 @@ export default function RecoveryReversePage() {
         }),
       });
       setStatus({ type: 'success', message: res.message || 'Sucessfully Reversed..' });
-      await fetchRows(branchId, loanId);
+      await fetchRows(branchId, loanId, customerId);
     } catch (err) {
       setStatus({ type: 'danger', message: err.message });
     } finally {
@@ -228,19 +294,31 @@ export default function RecoveryReversePage() {
               uppercaseDisplay
               onChange={(val) => {
                 setBranchId(val);
-                setLoanId('ALL');
+                setBranchRowLoans([]);
+                setCustomerId('');
+                setLoanId('');
                 setQuickFilter('');
               }}
             />
           </div>
-          <div className="col-sm-6 col-md-5 form-group" style={{ marginBottom: 4 }}>
-            <label className="nd-lbl">LOANID</label>
+          <div className="col-sm-4 col-md-4 form-group" style={{ marginBottom: 4 }}>
+            <label className="nd-lbl">CUSTOMER ID</label>
+            <SearchableSelect
+              value={customerId}
+              options={customerOpts}
+              placeholder="SELECT CUSTOMER ID"
+              uppercaseDisplay
+              onChange={handleCustomerChange}
+            />
+          </div>
+          <div className="col-sm-5 col-md-5 form-group" style={{ marginBottom: 4 }}>
+            <label className="nd-lbl">LOAN ID</label>
             <SearchableSelect
               value={loanId}
               options={loanOpts}
-              placeholder="SELECT LOANID"
+              placeholder="SELECT LOAN ID"
               uppercaseDisplay
-              onChange={(val) => setLoanId(val || 'ALL')}
+              onChange={handleLoanChange}
             />
           </div>
         </div>
@@ -251,7 +329,7 @@ export default function RecoveryReversePage() {
           <span>RECOVERY DELETE</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 11, fontWeight: 500, color: '#e2e8f0' }}>
-              {filteredRows.length} Records &middot; Total Paid: Rs. {totalPaidSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {filteredRows.length} {filteredRows.length === 1 ? 'Record' : 'Records'} &middot; Total Paid: Rs. {totalPaidSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <input
               id="rev-quick-filter"

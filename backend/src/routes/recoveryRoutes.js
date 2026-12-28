@@ -149,7 +149,7 @@ router.get('/utils/reverse-dates', wrap(async (req, res) => {
       req.query.branchId || '',
       req.query.loanId || '',
       req.session.username,
-      { fromDate: req.query.fromDate || '', toDate: req.query.toDate || '' }
+      { fromDate: req.query.fromDate || '', toDate: req.query.toDate || '', customerId: req.query.customerId || '' }
     ),
   });
 }));

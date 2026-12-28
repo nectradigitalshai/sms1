@@ -1524,6 +1524,9 @@
   }
 
   /* Login & Superlogin 3D Card — seamless centered full-viewport gradient */
+  html:has(> body.lock-screen) {
+    overflow-y: auto !important;
+  }
   html:has(> body.lock-screen),
   body.lock-screen {
     background:
@@ -1638,6 +1641,7 @@
     overflow-x: clip !important;
   }
   .nd-workspace .main-content {
+    background: transparent !important;
     padding-bottom: 84px !important;
     min-width: 0;
   }
@@ -1650,6 +1654,7 @@
     -webkit-overflow-scrolling: touch;
   }
   .nd-workspace #home-summary .summary-table.table {
+    display: table !important;
     width: 100% !important;
   }
   .nd-workspace .nd-home .nd-dashboard-aligned > div > .panel,
@@ -1840,6 +1845,9 @@
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 8px !important;
+    }
+    .nd-workspace .nd-home .nd-stat-grid > div:nth-child(odd):last-child {
+      grid-column: 1 / -1 !important;
     }
     .nd-workspace #home-summary .nd-stat-grid .stat-card {
       padding: 8px 7px 8px 39px !important;

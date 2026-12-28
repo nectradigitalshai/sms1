@@ -81,9 +81,19 @@ export default function DashboardPage() {
     loadDashboard(val, selectedDate);
   }
 
+  function handleDateChange(e) {
+    const nextDate = fromIsoInputDate(e.target.value);
+    setSelectedDate(nextDate);
+    if (nextDate) {
+      loadDashboard(selectedBranch, nextDate);
+    }
+  }
+
   function handleDateBlurOrSubmit(e) {
     e.preventDefault();
-    loadDashboard(selectedBranch, selectedDate);
+    if (selectedDate) {
+      loadDashboard(selectedBranch, selectedDate);
+    }
   }
 
   const cards = data?.cards || {};
@@ -338,7 +348,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="col-md-6 col-sm-6">
-                <form className="filter-box" onSubmit={handleDateBlurOrSubmit}>
+                <form className="filter-box" onSubmit={handleDateBlurOrSubmit} aria-busy={loading}>
                   <label htmlFor="dashboard-date">Date</label>
                   <div className="nd-dashboard-date-row">
                     <input
@@ -346,12 +356,9 @@ export default function DashboardPage() {
                       type="date"
                       className="form-control"
                       value={toIsoInputDate(selectedDate)}
-                      onChange={(e) => setSelectedDate(fromIsoInputDate(e.target.value))}
+                      onChange={handleDateChange}
                       required
                     />
-                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                      Load
-                    </button>
                   </div>
                 </form>
               </div>

@@ -38,7 +38,7 @@ const HIDDEN_NAV_ROUTES = new Set(['/add-center', '/duplicate-recovery-recpt', '
   '/cust-bnk-vehicle-details', '/upload-dcuments', '/dealermater', '/agent-master',
   '/collector-registration', '/calling-entry',
   '/recovery-indiv-fixed', '/recoverycheque',
-  '/duplicatedemandpromiss', '/duplicatedeedofguarantee', '/duplicate-pdc-cheque', '/duplicatevernacular',
+  '/duplicateschedulecharges', '/duplicatedemandpromiss', '/duplicatedeedofguarantee', '/duplicate-pdc-cheque', '/duplicatevernacular',
   '/customer-approval', '/pending-applications', '/approval-collectors', '/approve-collection-by-app', '/new-ledger-approval',
   '/branch-login-voucher', '/journal-voucher', '/journal-voucher-check-list',
   '/rpreport', '/rpreport-new', '/trail-balance', '/trail-balance-new', '/accounting/dashboard',

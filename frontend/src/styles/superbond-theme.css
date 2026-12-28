@@ -1663,6 +1663,9 @@
     display: table !important;
     width: 100% !important;
   }
+  .nd-workspace .nd-dashboard-date-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
   .nd-workspace .nd-home .nd-dashboard-aligned > div > .panel,
   .nd-workspace #home-summary > section.panel {
     width: 100% !important;

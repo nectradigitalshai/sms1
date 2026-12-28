@@ -32,6 +32,11 @@ function MenuLabel({ name }) {
 
 const HIDDEN_NAV_ROUTES = new Set(['/add-center', '/duplicate-recovery-recpt', '/extra-amount', '/extraamount',
   '/add-plan', '/addplanloanemi', '/allot-loan-to-collector', '/other-master', '/add-plan-loan', '/fees-master',
+  '/disbursement-request-send', '/subscription-create', '/subscription-new',
+  '/predebit-notification', '/predebit-execution', '/retry-predebit-execution',
+  '/customerregistration', '/form-mem-regist', '/member-fix-loan-registration', '/member-loan-again-new',
+  '/cust-bnk-vehicle-details', '/upload-dcuments', '/dealermater', '/agent-master',
+  '/collector-registration', '/calling-entry',
   '/bank-account', '/bank-reciept-voucher', '/bank-receipt-voucher', '/bank-payment-voucher',
   '/balance-sheet', '/balance-sheet-new',
   '/bank-recipt-check-list', '/bank-recipt-check-list-new',

@@ -368,7 +368,7 @@ async function listRegistrations(username, { searchDate = '', memberId = '' } = 
                          WHERE p.Member_id = m.Member_Id AND p.appNo = m.appNo
                          ORDER BY p.entryid DESC LIMIT 1),
                         CASE
-                          WHEN m.RemarkNew REGEXP '^\\\\[LOANID:PRD[0-9]+\\\\]' THEN SUBSTRING_INDEX(SUBSTRING(m.RemarkNew, 9), ']', 1)
+                          WHEN m.RemarkNew REGEXP '^\\\\[LOANID:(SMS|PRD)[0-9]+\\\\]' THEN SUBSTRING_INDEX(SUBSTRING(m.RemarkNew, 9), ']', 1)
                           ELSE NULL
                         END
                       ) AS LoanId,

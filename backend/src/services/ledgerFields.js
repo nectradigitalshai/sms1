@@ -57,7 +57,7 @@ function ledgerFields(t, details, fallback) {
   const parts=text.split('|');
   const structured=parts.length===9 && ['PV','RV'].includes(parts[0]);
   const payment=details.get(key(t.branch,t.voucherno,t.date1,t.vtype,new Decimal(t.dr || 0).plus(t.cr || 0).toFixed(2)));
-  const classified=t.vtype==='Bank Receipt' && /^(Setu Mandate|Unverified) \| PRD[0-9]+$/.test(text);
+  const classified=t.vtype==='Bank Receipt' && /^(Setu Mandate|Unverified) \| (?:SMS|PRD)[0-9]+$/.test(text);
   const note=classified ? text : payment?.autopay && t.vtype==='Bank Receipt' ? 'Setu Mandate | '+payment.loan : structured ? clean(parts[6]) || clean(parts[7]) : payment?.note || text;
   return {
     head,

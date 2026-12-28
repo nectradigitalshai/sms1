@@ -78,21 +78,21 @@ async function getNextAppAndFormNo(conn) {
 async function nextMemberId(conn) {
   const [seriesRows] = await conn.query('SELECT MemSeries, BranchInclusive FROM memseries_master LIMIT 1');
   const [maxRows] = await conn.query(
-    `SELECT IFNULL(MAX(CAST(SUBSTRING(Member_Id, 3) AS UNSIGNED)), 0) AS maxNd
+    `SELECT IFNULL(MAX(CAST(SUBSTRING(Member_Id, 3) AS UNSIGNED)), 0) AS maxNum
      FROM memberdetails
-     WHERE Member_Id REGEXP '^ND[0-9]+$' FOR UPDATE`
+     WHERE Member_Id REGEXP '^(SM|ND)[0-9]+$' FOR UPDATE`
   );
-  const maxNd = Number(maxRows[0].maxNd || 0);
-  if (maxNd > 0 || (seriesRows.length && String(seriesRows[0].MemSeries || '').length > 0)) {
-    const nextNum = maxNd + 1;
+  const maxNum = Number(maxRows[0].maxNum || 0);
+  if (maxNum > 0 || (seriesRows.length && String(seriesRows[0].MemSeries || '').length > 0)) {
+    const nextNum = maxNum + 1;
     const width = Math.max(5, String(nextNum).length);
-    return `ND${String(nextNum).padStart(width, '0')}`;
+    return `SM${String(nextNum).padStart(width, '0')}`;
   }
-  return `ND00001`;
+  return `SM00001`;
 }
 
 function extractReservedLoanId(val) {
-  const m = /^\[LOANID:(PRD[0-9]+)\]/i.exec(String(val || '').trim());
+  const m = /^\[LOANID:((?:SMS|PRD)[0-9]+)\]/i.exec(String(val || '').trim());
   return m ? m[1].toUpperCase() : '';
 }
 
@@ -104,37 +104,37 @@ function formatReservedLoanTag(loanId) {
 async function queryMaxLoanNumber(queryable, forUpdate = false) {
   const lockSql = forUpdate ? ' FOR UPDATE' : '';
   const [pdRows] = await queryable.query(
-    `SELECT IFNULL(MAX(CAST(SUBSTRING(LoanId, 4) AS UNSIGNED)), 0) AS maxPrd
+    `SELECT IFNULL(MAX(CAST(SUBSTRING(LoanId, 4) AS UNSIGNED)), 0) AS maxLoan
      FROM purchase_details
-     WHERE LoanId REGEXP '^PRD[0-9]+$'${lockSql}`
+     WHERE LoanId REGEXP '^(SMS|PRD)[0-9]+$'${lockSql}`
   );
   const [subRows] = await queryable.query(
-    `SELECT IFNULL(MAX(CAST(SUBSTRING(LoanId, 4) AS UNSIGNED)), 0) AS maxPrd
+    `SELECT IFNULL(MAX(CAST(SUBSTRING(LoanId, 4) AS UNSIGNED)), 0) AS maxLoan
      FROM subcriptionreq
-     WHERE LoanId REGEXP '^PRD[0-9]+$'${lockSql}`
+     WHERE LoanId REGEXP '^(SMS|PRD)[0-9]+$'${lockSql}`
   );
   const [memRows] = await queryable.query(
-    `SELECT IFNULL(MAX(CAST(SUBSTRING_INDEX(SUBSTRING(RemarkNew, 12), ']', 1) AS UNSIGNED)), 0) AS maxPrd
+    `SELECT IFNULL(MAX(CAST(SUBSTRING_INDEX(SUBSTRING(RemarkNew, 12), ']', 1) AS UNSIGNED)), 0) AS maxLoan
      FROM memberdetails
-     WHERE RemarkNew REGEXP '^\\\\[LOANID:PRD[0-9]+\\\\]'${lockSql}`
+     WHERE RemarkNew REGEXP '^\\\\[LOANID:(SMS|PRD)[0-9]+\\\\]'${lockSql}`
   );
   return Math.max(
-    Number(pdRows[0]?.maxPrd || 0),
-    Number(subRows[0]?.maxPrd || 0),
-    Number(memRows[0]?.maxPrd || 0)
+    Number(pdRows[0]?.maxLoan || 0),
+    Number(subRows[0]?.maxLoan || 0),
+    Number(memRows[0]?.maxLoan || 0)
   );
 }
 
 async function previewNextLoanId(queryable) {
   const nextNum = (await queryMaxLoanNumber(queryable, false)) + 1;
   const width = Math.max(6, String(nextNum).length);
-  return `PRD${String(nextNum).padStart(width, '0')}`;
+  return `SMS${String(nextNum).padStart(width, '0')}`;
 }
 
 async function nextLoanId(conn) {
   const nextNum = (await queryMaxLoanNumber(conn, true)) + 1;
   const width = Math.max(6, String(nextNum).length);
-  return `PRD${String(nextNum).padStart(width, '0')}`;
+  return `SMS${String(nextNum).padStart(width, '0')}`;
 }
 
 module.exports = {

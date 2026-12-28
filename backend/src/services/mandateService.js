@@ -333,7 +333,7 @@ async function loadScopedLoanForSubscription(loanId, requestedBranchId, username
   );
   let loanRow = loanRows[0] || null;
   const cleanLoanId = String(loanId || '').trim();
-  const isReservedPrd = !appNoPart && /^PRD[0-9]+$/i.test(cleanLoanId);
+  const isReservedPrd = !appNoPart && /^(?:SMS|PRD)[0-9]+$/i.test(cleanLoanId);
   if (!loanRow && (appNoPart || isReservedPrd)) {
     const [mRows] = appNoPart
       ? await pool.query(
@@ -1747,7 +1747,7 @@ async function sendPredebitNotificationBatch(items = [], { autoSync, waitMs = 12
       const rawExecInfo = normalizeExecDateInfo(item.paidDate || item.NotificationDate);
       const rawPaidParsed = rawExecInfo?.isoDate ? rawExecInfo : null;
       const appMatch = /^APP(.+)$/i.exec(loanId);
-      const isPrdId = /^PRD[0-9]+$/i.test(String(loanId || '').trim());
+      const isPrdId = /^(?:SMS|PRD)[0-9]+$/i.test(String(loanId || '').trim());
       let isPreDisbApp = false;
       if (!minDueIso && appMatch) {
         const [mAppRows] = await pool.query('SELECT appNo FROM memberdetails WHERE appNo COLLATE utf8mb4_general_ci = ? COLLATE utf8mb4_general_ci LIMIT 1', [appMatch[1]]);
@@ -2139,7 +2139,7 @@ function parseNotificationLookupInputs({ items = [], rawText = '' } = {}, subByS
         } catch { /* fall back to token parser */ }
       }
       const ulids = line.match(/\b01[0-9A-Z]{24}\b/gi) || [];
-      const loanMatch = line.match(/\bPRD\d+\b/i);
+      const loanMatch = line.match(/\b(?:SMS|PRD)\d+\b/i);
       const loanId = loanMatch ? loanMatch[0].toUpperCase() : '';
       if (!ulids.length) continue;
       if (ulids.length === 1) {

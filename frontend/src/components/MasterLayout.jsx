@@ -77,6 +77,7 @@ export default function MasterLayout({ children }) {
       if (e.key === 'Escape') {
         setOpenMenuId(null);
         setUserMenuOpen(false);
+        setMobileMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);

@@ -473,7 +473,7 @@ export function KycAndPreviewModals({
           onClick={(e) => { if (e.target === e.currentTarget) onCloseAadhaar(); }}
         >
           <div className="panel panel-primary" style={{ width: '100%', maxWidth: 680, maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', margin: 0, borderRadius: 8, overflow: 'hidden', boxShadow: '0 20px 50px rgba(24, 9, 44, 0.35)' }}>
-            <div className="panel-heading" style={modalHeaderStyle}>
+            <div className="panel-heading nd-preview-header" style={modalHeaderStyle}>
               <h4 className="panel-title" style={{ color: '#fff', margin: 0 }}>Aadhaar Duplicate Check & Verification</h4>
               <button type="button" className="btn btn-xs btn-default" onClick={onCloseAadhaar}>Close</button>
             </div>
@@ -528,8 +528,8 @@ export function KycAndPreviewModals({
           style={modalOverlayStyle}
           onClick={(e) => { if (e.target === e.currentTarget) onCloseCibil(); }}
         >
-          <div className="panel panel-info" style={{ width: '100%', maxWidth: 520, maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', margin: 0, borderRadius: 8, overflow: 'hidden', boxShadow: '0 20px 50px rgba(24, 9, 44, 0.35)' }}>
-            <div className="panel-heading" style={modalHeaderStyle}>
+          <div className="panel panel-primary" style={{ width: '100%', maxWidth: 520, maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', margin: 0, borderRadius: 8, overflow: 'hidden', boxShadow: '0 20px 50px rgba(24, 9, 44, 0.35)' }}>
+            <div className="panel-heading nd-preview-header" style={modalHeaderStyle}>
               <h4 className="panel-title" style={{ color: '#fff', margin: 0 }}>Check CIBIL Score</h4>
               <button type="button" className="btn btn-xs btn-default" onClick={onCloseCibil}>Close</button>
             </div>
@@ -551,7 +551,7 @@ export function KycAndPreviewModals({
                   <option value="13">Commercial Vehicle (13)</option>
                 </select>
               </div>
-              <button type="button" className="btn btn-info btn-sm" onClick={onRunCibil} disabled={cibilModal.busy}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={onRunCibil} disabled={cibilModal.busy}>
                 {cibilModal.busy ? 'Checking...' : 'Fetch CIBIL Report'}
               </button>
               {cibilModal.result && (

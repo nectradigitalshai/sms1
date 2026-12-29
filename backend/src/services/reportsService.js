@@ -3563,14 +3563,15 @@ function renderLoanCardDocumentHtml(reportResult) {
 <head>
 <meta charset="utf-8" />
 <title>${escHtml(c.headerTitle || 'Loan Card')}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #222; margin: 16px; }
+  body { font-family: 'Inter', 'Plus Jakarta Sans', Arial, sans-serif; font-size: 11px; color: #222; margin: 16px; }
   table { border-collapse: collapse; width: 100%; margin-bottom: 10px; font-size: 10.5px; }
 </style>
 </head>
 <body>
   <div style="text-align:center;margin-bottom:8px;">
-    <div style="font-size:15px;font-weight:bold;">${escHtml(String(co.name || 'NIRMALDHARA MICRO FOUNDATION').toUpperCase())}</div>
+    <div style="font-size:15px;font-weight:bold;color:#2b0f47;">${escHtml(String(co.name || 'SUPERBOND MICRO SERVICES FOUNDATION').toUpperCase())}</div>
     <div style="font-size:11px;font-weight:bold;">${escHtml(String(co.address || '').toUpperCase())}</div>
     <div style="font-size:11px;font-weight:bold;">${escHtml(co.phone || co.website || '')}</div>
   </div>
@@ -3715,9 +3716,10 @@ function exportReportToDocHtml(reportResult) {
 <head>
 <meta charset="utf-8" />
 <title>${escHtml(reportResult.title || 'Report')}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 <style>
   @page { size: A4 landscape; margin: ${isWideTable ? '7mm' : '10mm'}; }
-  body { font-family: Arial, Helvetica, sans-serif; font-size: ${isWideTable ? '9px' : '10px'}; color: #222; margin: ${isWideTable ? '6px' : '12px'}; }
+  body { font-family: 'Inter', 'Plus Jakarta Sans', Arial, sans-serif; font-size: ${isWideTable ? '9px' : '10px'}; color: #222; margin: ${isWideTable ? '6px' : '12px'}; }
   table { border-collapse: collapse; width: 100%; font-size: ${isWideTable ? '7.5px' : '9.5px'}; table-layout: auto; }
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; }
@@ -3725,7 +3727,7 @@ function exportReportToDocHtml(reportResult) {
 </head>
 <body>
   <div style="text-align:center;margin-bottom:8px;">
-    <div style="font-size:14px;font-weight:bold;color:#d90000;">${escHtml(String(co.name || 'NIRMALDHARA MICRO FOUNDATION').toUpperCase())} (ASSOCIATION)</div>
+    <div style="font-size:14px;font-weight:bold;color:#3f1661;">${escHtml(String(co.name || 'SUPERBOND MICRO SERVICES FOUNDATION').toUpperCase())}</div>
     <div style="font-size:10.5px;font-weight:bold;">${escHtml(String(co.address || '').toUpperCase())}</div>
     <div style="font-size:10.5px;font-weight:bold;">${escHtml(co.phone || co.website || '')}</div>
   </div>
@@ -3752,7 +3754,7 @@ async function exportReportToExcel(reportResult) {
     const co = reportResult.company || {};
     const ws = wb.addWorksheet('Loan Card');
     ws.columns = Array.from({ length: 6 }, () => ({ width: 24 }));
-    ws.addRow([String(co.name || 'NIRMALDHARA MICRO FOUNDATION').toUpperCase()]).font = { bold: true, size: 14 };
+    ws.addRow([String(co.name || 'SUPERBOND MICRO SERVICES FOUNDATION').toUpperCase()]).font = { bold: true, size: 14 };
     ws.addRow([String(co.address || '').toUpperCase()]).font = { bold: true };
     ws.addRow([`PRINT DATE & TIME: ${c.printDateTime}`, '', '', c.headerTitle]).font = { bold: true };
     ws.addRow([]);
@@ -3835,7 +3837,7 @@ async function exportReportToExcel(reportResult) {
 function buildCdsExportBuffer(reportResult) {
   const now = getIstNowParts();
   const ddMMyyyy = `${now.dd}${now.mm}${now.yyyy}`;
-  const header = `HDRHMMFI1.9MFI0000542NIRMALDHARA MICRO FOUNDATION             ${ddMMyyyy}${ddMMyyyy}   HMcsv0911                     INHOUSE                       INHOUSE`;
+  const header = `HDRHMMFI1.9MFI0000542SUPERBOND MICRO SERVICES FOUNDATION      ${ddMMyyyy}${ddMMyyyy}   HMcsv0911                     INHOUSE                       INHOUSE`;
   const lines = [header];
   const fields = [
     'MemberSegment', 'MemberIdentifier', 'Branch_ID', 'CenterIdentifier', 'GroupId', 'MemberName', 'DateOfBirth',

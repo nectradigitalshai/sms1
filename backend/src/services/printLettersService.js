@@ -46,12 +46,28 @@ async function getCompanyHeader() {
   const a = ac[0] || {};
   const c = cd[0] || {};
   return {
-    name: a.company_name || c.Name || 'Nirmaldhara Micro Foundation',
+    name: a.company_name || c.Name || 'Superbond Micro Services Foundation',
     address: a.Address || c.Address || '',
     email: a.emailId || '',
     website: a.Website || c.Webcontact || '',
     phone: [a.ContactNo1, a.ContactNo2].filter(Boolean).join(', ') || '',
   };
+}
+
+let cachedLogoDataUri = null;
+function getLogoDataUri() {
+  if (cachedLogoDataUri !== null) return cachedLogoDataUri;
+  try {
+    const logoPath = path.resolve(__dirname, '../../../frontend/public/Images/superbond-logo.png');
+    if (fs.existsSync(logoPath)) {
+      cachedLogoDataUri = `data:image/png;base64,${fs.readFileSync(logoPath).toString('base64')}`;
+    } else {
+      cachedLogoDataUri = '';
+    }
+  } catch {
+    cachedLogoDataUri = '';
+  }
+  return cachedLogoDataUri;
 }
 
 async function getPrintLookups(username, { documentType, branchName = '', branchId = '', centerName = '', memberId = '', loanId = '' } = {}) {
@@ -221,33 +237,133 @@ async function fetchCustomerBundle(memId, appNo) {
 }
 
 function wrapLetterHtml(title, bodyHtml, co) {
+  const contactParts = [
+    co.phone ? `Contact: ${esc(co.phone)}` : '',
+    co.email ? `Email: ${esc(co.email)}` : '',
+    co.website
+      ? (/^https?:|^www\./i.test(String(co.website).trim()) ? `Web: ${esc(co.website)}` : esc(co.website))
+      : '',
+  ].filter(Boolean);
   return `<!doctype html>
 <html>
 <head>
 <meta charset="utf-8" />
 <title>${esc(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 <style>
-  @page { size: A4; margin: 14mm; }
-  body { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 12px; line-height: 1.5; margin: 0; padding: 18px; }
-  .letter-box { max-width: 820px; margin: 0 auto; border: 1px solid #333; padding: 20px 24px; background: #fff; }
-  .hdr { text-align: center; border-bottom: 2px solid #222; padding-bottom: 10px; margin-bottom: 14px; }
-  .hdr h2 { margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .hdr p { margin: 2px 0; font-size: 11px; color: #444; }
-  .doc-title { text-align: center; font-size: 15px; font-weight: bold; text-decoration: underline; margin: 10px 0 14px; text-transform: uppercase; }
-  table.tbl { width: 100%; border-collapse: collapse; margin: 10px 0; }
-  table.tbl th, table.tbl td { border: 1px solid #555; padding: 5px 8px; text-align: left; font-size: 11.5px; }
-  table.tbl th { background: #f2f2f2; font-weight: bold; }
-  .sig-row { display: flex; justify-content: space-between; margin-top: 42px; padding-top: 10px; }
-  .sig-box { text-align: center; min-width: 180px; border-top: 1px solid #333; padding-top: 4px; font-size: 11px; }
-  @media print { body { padding: 0; } .no-print { display: none; } }
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: #1f1433;
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0;
+    padding: 18px;
+    background: #eef1f7;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .letter-box {
+    max-width: 820px;
+    margin: 0 auto;
+    border: 2px solid #3f1661;
+    border-radius: 6px;
+    padding: 22px 26px 26px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(43, 15, 71, 0.08);
+  }
+  .hdr {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 2px solid #3f1661;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hdr::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1.5px;
+    background: linear-gradient(90deg, #3f1661 0%, #c0268a 55%, #f59e0b 100%);
+  }
+  .hdr-logo { width: 92px; height: 64px; object-fit: contain; flex-shrink: 0; }
+  .hdr-text { flex: 1; min-width: 0; }
+  .hdr h2 {
+    margin: 0 0 3px;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: #2b0f47;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    line-height: 1.18;
+  }
+  .hdr p { margin: 2px 0 0; font-size: 11px; font-weight: 500; color: #4a3b63; }
+  .doc-title {
+    text-align: center;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.65px;
+    color: #2b0f47;
+    background: #f4eefc;
+    border: 1px solid #d4bfe9;
+    border-radius: 4px;
+    padding: 7px 12px;
+    margin: 12px 0 16px;
+    text-transform: uppercase;
+  }
+  h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    color: #3f1661;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin: 14px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  table.tbl { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-variant-numeric: tabular-nums; }
+  table.tbl th, table.tbl td { border: 1px solid #cbb9e2; padding: 6.5px 9px; text-align: left; font-size: 11.5px; }
+  table.tbl th {
+    background: #f3ecfc;
+    color: #2b0f47;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-weight: 700;
+  }
+  .sig-row { display: flex; justify-content: space-between; gap: 18px; margin-top: 46px; padding-top: 10px; }
+  .sig-box {
+    text-align: center;
+    min-width: 175px;
+    border-top: 1.2px solid #2b0f47;
+    padding-top: 5px;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #2b0f47;
+  }
+  @media print {
+    body { padding: 0; background: #fff; }
+    .letter-box { box-shadow: none; max-width: 100%; }
+    .no-print { display: none; }
+  }
 </style>
 </head>
 <body>
 <div class="letter-box">
   <div class="hdr">
-    <h2>${esc(co.name)}</h2>
-    <p>${esc(co.address)}</p>
-    <p>Contact: ${esc(co.phone)} | Email: ${esc(co.email)} | Web: ${esc(co.website)}</p>
+    <img class="hdr-logo" src="/Images/superbond-logo.png" alt="Superbond Micro Services Foundation" />
+    <div class="hdr-text">
+      <h2>${esc(co.name)}</h2>
+      ${co.address ? `<p>Head Office: ${esc(co.address)}</p>` : ''}
+      ${contactParts.length ? `<p>${contactParts.join(' &nbsp;|&nbsp; ')}</p>` : ''}
+    </div>
   </div>
   ${bodyHtml}
 </div>
@@ -531,6 +647,10 @@ async function generateDocumentPrint(type, params = {}) {
 }
 
 async function renderHtmlToPdfBuffer(html) {
+  const logoUri = getLogoDataUri();
+  if (logoUri) {
+    html = String(html || '').replace(/src="\/Images\/superbond-logo\.png"/g, `src="${logoUri}"`);
+  }
   const candidates = [
     process.env.PUPPETEER_EXECUTABLE_PATH,
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',

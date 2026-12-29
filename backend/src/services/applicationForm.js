@@ -1,6 +1,7 @@
 'use strict';
 const {pool}=require('../config/db');
 const {resolveCallerBranchScope}=require('../utils/branchScope');
+const {getCompanyHeader}=require('./printLettersService');
 
 module.exports=async function applicationForm(username,id){
   const {branches,allowedBranchIds:ids}=await resolveCallerBranchScope(username,'All',{defaultToFirst:false});
@@ -26,7 +27,8 @@ module.exports=async function applicationForm(username,id){
     (SELECT Total FROM loancarduser WHERE MemID=? AND loan_id=? ORDER BY sNo LIMIT 1) AS emi
     FROM loancarduser WHERE MemID=? AND loan_id=?`,[m.Member_Id,p.LoanId,m.Member_Id,p.LoanId]):[[]];
   const fields='ID Member_Id appNo Branch_ID Branch Name Mdob f_name gender Meritalstatus mobile AltMobile AdharNo panno NomName NomAge Relation NewNomneeName NewNomneeAge NewNomneeRelation Presentresidencaddress Address PresentPostOffice districtName stateName PresentPincode BusNameofentity BusTradeName BusAddress BusNatureOfBusiness BankName BankBranch BankaccNo BankIfscCode regDate Prod_Amo FormFee procesfee GSTAmount insurancefee DisbursmentAmt InterestAmt Collectioncharge PlanMode DenomAmount NoOfInst ROI'.split(' ');
-  return {form:{...Object.fromEntries(fields.map(k=>[k,m[k]])),...d,...p,...schedule,
+  const company = await getCompanyHeader();
+  return {company,form:{...Object.fromEntries(fields.map(k=>[k,m[k]])),...d,...p,...schedule,
     guarantor:g.GuranterName||m.GuarenteerName,guarDob:g.GuranterDOB||m.Gurdob,guarFather:g.GuarFather||m.GuarFather,
     guarMobile:g.GuranterMobileNo||m.Guarant_Mobile||m.GurMobNo,guarPan:g.GuranterPanNo||m.GurPanno,
     guarAadhaar:g.GuranterAdharNo||m.GurAdharNo,guarAddress:g.Guranterpresentaddress||g.GuranterAddress||m.GurAddress,

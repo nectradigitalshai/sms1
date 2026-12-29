@@ -1,5 +1,5 @@
 import SanctionPage from './SanctionPage';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../api/client';
 
 const TYPE_META = {
@@ -36,6 +36,8 @@ function StandardPrint({ docType }) {
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
+  const frameRef = useRef(null);
+  const [frameHeight, setFrameHeight] = useState(760);
 
   async function loadLookups(params = {}) {
     try {
@@ -104,12 +106,17 @@ function StandardPrint({ docType }) {
 
   function handlePrintWindow() {
     if (!preview?.html) return;
+    if (frameRef.current?.contentWindow) {
+      frameRef.current.contentWindow.focus();
+      frameRef.current.contentWindow.print();
+      return;
+    }
     const win = window.open('', '_blank', 'width=960,height=720');
     if (!win) return;
     win.document.open();
     win.document.write(preview.html);
     win.document.close();
-    setTimeout(() => { win.focus(); win.print(); }, 250);
+    setTimeout(() => { win.focus(); win.print(); }, 350);
   }
 
   return (
@@ -311,8 +318,29 @@ function StandardPrint({ docType }) {
       {preview?.html && (
         <div className="panel panel-white">
           <div className="panel-heading border-light"><h4 className="panel-title">Print Preview — {preview.title}</h4></div>
-          <div className="panel-body">
-            <div style={{ border: '1px solid #ddd', background: '#fff', padding: 12 }} dangerouslySetInnerHTML={{ __html: preview.html }} />
+          <div className="panel-body" style={{ overflowX: 'auto' }}>
+            <iframe
+              ref={frameRef}
+              title={preview.title || cfg.title}
+              srcDoc={preview.html}
+              style={{
+                display: 'block',
+                width: '100%',
+                minWidth: 680,
+                height: frameHeight,
+                margin: '0 auto',
+                border: '1px solid #dfd3f2',
+                borderRadius: 8,
+                background: '#eef1f7',
+              }}
+              onLoad={(e) => {
+                try {
+                  const doc = e.currentTarget.contentDocument;
+                  const h = doc?.documentElement?.scrollHeight || doc?.body?.scrollHeight;
+                  if (h && Number.isFinite(h)) setFrameHeight(Math.max(620, Math.min(2200, h + 24)));
+                } catch {}
+              }}
+            />
           </div>
         </div>
       )}

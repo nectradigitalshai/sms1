@@ -3,13 +3,12 @@ import { apiFetch } from '../../api/client';
 import { SearchableSelect } from '../members/MemberWizardComponents';
 import {useAuth} from '../../context/AuthContext';
 import applicationForm from './applicationForm';
-import logo from './sanction-logo.jpg';
 
 const same = (a,b) => String(a).trim().toUpperCase() === String(b).trim().toUpperCase();
 const escape = value => String(value ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const amount = x => x == null || x === '' ? '—' : String(x).replace(/\.00$/, '');
 
-function letter(a, report) {
+function letter(a, report, fallbackCo = {}) {
   const c = report.meta?.card;
   const rows = report.rows;
   if (!c || !same(c.appNo,a.application) || !same(c.customerCode,a.memberId) ||
@@ -19,9 +18,10 @@ function letter(a, report) {
     throw Error('A dated EMI schedule is required for this business loan letter.');
   const [year,month,day] = rows.at(-1).InsDate.split('-');
   const first = new Date(rows[0].InsDate+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).replaceAll(' ','-');
-  const coName = (report.company?.name || 'SUPERBOND MICRO SERVICES FOUNDATION').toUpperCase();
-  const coAddr = report.company?.address || '';
-  const coContact = report.company?.webcontact || '';
+  const coName = (report.company?.name || fallbackCo?.name || 'SUPERBOND MICRO SERVICES FOUNDATION').toUpperCase();
+  const coAddr = report.company?.address || fallbackCo?.address || '';
+  const coRawContact = report.company?.webcontact || fallbackCo?.webcontact || '';
+  const coContact = [report.company?.phone ? `Contact: ${report.company.phone}` : '', report.company?.email ? `Email: ${report.company.email}` : '', coRawContact].filter(Boolean).join(' | ');
   const address = [c.address?.split(' | PERMANENT:')[0], c.district, String(c.stateAndPin || '').replace(/\s*&\s*/g, ' - ')].filter(Boolean).join(', ');
   const fees = report.meta.loanInfoRows;
   const interest = (Math.round(c.totalLoanAmount*100)-Math.round(c.loanAmount*100))/100;
@@ -35,39 +35,51 @@ function letter(a, report) {
     ['First EMI Date',first,'Loan Close Date',[day,month,year].join('/')]
   ];
   return `<!doctype html><html><head><meta charset="utf-8"><title>Business Loan Sanction Letter - ${escape(a.application)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
   @page{size:A4;margin:0}
-  *{box-sizing:border-box}body{margin:0;font:11.4pt/1.45 Arial,sans-serif;color:black}
-  main{margin:9mm;width:192mm;min-height:279mm;border:5pt double black;outline:1pt solid black;outline-offset:1pt}
-  header{display:flex;align-items:center;border-bottom:1.4pt solid;height:100pt;padding:0 5pt;gap:8pt}
-  img{width:110pt;height:96pt;border:1pt solid #122d43}
-  h1{font-size:20pt;margin:0 0 11pt}header p{font:bold 9.4pt Arial;margin:0 0 11pt 16pt}
-  article{margin:0 40pt;overflow-wrap:anywhere}
-  h2{font-size:11pt;margin:0 0 8pt;text-align:center;width:82%}
-  p{margin:0 0 8pt}.pair{display:flex;justify-content:space-between}.pair.top{width:77%}
-  table{width:100%;border-collapse:collapse;table-layout:fixed;font:11pt/1.1 Arial;margin-top:3pt}
-  td,th{border:.65pt solid #888;text-align:left;padding:1.25pt 5pt}
-  ol{padding-left:32pt;margin:23pt 0 9pt}li{padding-left:4pt;margin-bottom:8pt}
-  footer{margin-top:34pt;font-weight:bold}section{break-inside:avoid}
-  </style></head><body><main><header><img src="/Images/superbond-logo.png" alt="Superbond" style="object-fit:contain;border:none">
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter','Plus Jakarta Sans',system-ui,sans-serif;font-size:10.6pt;line-height:1.48;color:#1f1433;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{margin:9mm;width:192mm;min-height:279mm;border:3.5pt double #3f1661;outline:0.8pt solid #9c79c7;outline-offset:2pt;border-radius:2pt;padding-bottom:14pt}
+  header{display:flex;align-items:center;border-bottom:2pt solid #3f1661;padding:12pt 16pt;gap:14pt;background:linear-gradient(180deg,#faf7fe 0%,#ffffff 100%);position:relative}
+  header::after{content:'';position:absolute;left:0;right:0;bottom:-3.5pt;height:1pt;background:linear-gradient(90deg,#3f1661 0%,#c0268a 55%,#f59e0b 100%)}
+  img{width:84pt;height:58pt;object-fit:contain;flex-shrink:0}
+  h1{font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:17pt;font-weight:800;color:#2b0f47;margin:0 0 4pt;letter-spacing:0.2pt;line-height:1.15}
+  header p{font-size:8.6pt;font-weight:500;color:#4a3b63;margin:2pt 0 0}
+  article{margin:16pt 34pt 0;overflow-wrap:anywhere}
+  h2{font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:12pt;font-weight:800;letter-spacing:0.6pt;color:#2b0f47;background:#f4eefc;border:0.8pt solid #d4bfe9;border-radius:2pt;padding:5pt 10pt;margin:0 0 12pt;text-align:center}
+  p{margin:0 0 9pt}.pair{display:flex;justify-content:space-between;gap:12pt}.pair.top{background:#faf7fe;border:0.6pt solid #e5d8f5;padding:5pt 9pt;border-radius:2pt;margin-bottom:12pt;font-size:9.8pt}
+  .sec-label{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:#3f1661;font-size:9.8pt;text-transform:uppercase;letter-spacing:0.35pt;margin:12pt 0 4pt}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.6pt;line-height:1.3;margin-top:4pt;font-variant-numeric:tabular-nums}
+  td,th{border:0.65pt solid #cbb9e2;text-align:left;padding:4.5pt 7pt}
+  th{background:#f3ecfc;color:#2b0f47;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:8.9pt}
+  td{color:#160c26;font-weight:500}
+  ol{padding-left:20pt;margin:8pt 0 12pt}li{padding-left:3pt;margin-bottom:6pt;font-size:9.8pt}
+  footer{margin-top:34pt;font-weight:700;color:#2b0f47}section{break-inside:avoid;margin-top:20pt;padding-top:8pt}
+  .sig-row{display:flex;justify-content:space-between;gap:20pt;margin-top:36pt}
+  .sig-box{min-width:165pt;border-top:1pt solid #2b0f47;padding-top:5pt;font-family:'Plus Jakarta Sans',sans-serif;font-size:9.6pt;font-weight:700;color:#2b0f47;text-align:center}
+  </style></head><body><main><header><img src="/Images/superbond-logo.png" alt="Superbond Micro Services Foundation">
   <div><h1>${escape(coName)}</h1>
   ${coAddr ? `<p>Head Office: ${escape(coAddr)}</p>` : ''}
-  ${coContact ? `<p class="pair"><span>${escape(coContact)}</span></p>` : ''}</div></header>
+  ${coContact ? `<p>${escape(coContact)}</p>` : ''}</div></header>
   <article><h2>LOAN SANCTION LETTER</h2>
   <p class="pair top"><span><b>Form No.:</b> ${escape(a.application)}</span><span><b>Date:</b> ${escape(a.approved)}</span></p>
   <p><b>To,<br>Customer Name:</b> ${escape(c.name)}<br><b>Member Id:</b> ${escape(c.customerCode)}<br><b>Address:</b> ${escape(address)}</p>
   <p><b>Subject: Loan Sanction Approval Letter</b></p>
-  <p>Dear Customer,<br>We are pleased to inform you that ${escape(coName)} has approved your loan application subject to the terms and conditions mentioned below.</p>
-  <p><b>Loan Details</b></p><b>Terms &amp; Conditions</b>
-  <table><colgroup><col style="width:26%"><col style="width:30%"><col style="width:26%"><col></colgroup>
+  <p>Dear Customer,<br>We are pleased to inform you that <b>${escape(coName)}</b> has approved your loan application subject to the terms and conditions mentioned below.</p>
+  <div class="sec-label">Loan Details</div>
+  <table><colgroup><col style="width:25%"><col style="width:25%"><col style="width:26%"><col style="width:24%"></colgroup>
   ${table.map(([l,x,r,y])=>`<tr><th>${l}</th><td>${escape(x)}</td><th>${r}</th><td>${escape(y)}</td></tr>`).join('')}</table>
+  <div class="sec-label">Terms &amp; Conditions</div>
   <ol><li>Loan disbursement shall be subject to completion and verification of required documents.</li>
   <li>The customer must repay installments as per the agreed repayment schedule.</li>
   <li>The customer must maintain sufficient balance for EMI/mandate payments.</li>
   <li>Any applicable charges shall be communicated to the customer.</li>
   <li>The Foundation reserves the right to cancel the sanction if material information is found incorrect.</li></ol>
-  <section><div class="pair"><b>For ${escape(coName)}</b><b style="font-size:13pt">Customer Signature</b></div>
-  <footer>Authorized Signatory</footer></section></article></main></body></html>`;
+  <section><div class="pair"><b>For ${escape(coName)}</b><span></span></div>
+  <div class="sig-row"><div class="sig-box">Authorized Signatory</div><div class="sig-box">Customer Signature</div></div></section></article></main></body></html>`;
 }
 
 export default function SanctionPage({application=false}){
@@ -78,7 +90,7 @@ export default function SanctionPage({application=false}){
   const [html,setHtml]=useState('');
   const [error,setError]=useState('');
   const frame=useRef(null);
-  const {user,menu}=useAuth();
+  const {user,menu,company}=useAuth();
   const canUpload=(Number(user?.roleId)===1 && user?.username?.toLowerCase()==='superadmin') ||
     menu?.some(group=>group.children?.some(item=>Number(item.urlId)===5));
   const [photos,setPhotos]=useState({});
@@ -125,10 +137,10 @@ export default function SanctionPage({application=false}){
     let active=true;
     const q=new URLSearchParams({loanId:selected.loan,memberId:selected.memberId});
     apiFetch(application?formUrl+'&id='+encodeURIComponent(selected.recordId):'/api/reports/data/loan-card?'+q).then(r=>{
-      if(active)setHtml(application?applicationForm(selected,r):letter(selected,r));
+      if(active)setHtml(application?applicationForm(selected,r,company):letter(selected,r,company));
     }).catch(()=>active && setError(application?'Unable to verify the selected application.':'Unable to verify this loan and its EMI schedule. Please select another application.'));
     return ()=>{active=false};
-  },[selected]);
+  },[selected,company]);
   const members=list.filter(a=>a.branchId===selected?.branchId);
   const apps=members.filter(a=>a.memberId===selected?.memberId);
   function field(label,items,key,display){
@@ -176,26 +188,18 @@ export default function SanctionPage({application=false}){
       {error ? <div role="alert" className="alert alert-warning">{error}</div> : !html && <span role="status"> Preparing preview…</span>}
     </div></div>
     {html && <div style={{overflowX:'auto'}}><iframe ref={frame} title={title} srcDoc={html}
-      style={{display:'block',margin:'auto',border:0,background:'white',width:'210mm',height:application?'calc(594mm + 14px)':'298mm'}}
+      style={{display:'block',margin:'auto',border:0,background:application?'#eef1f7':'white',width:'210mm',height:application?'calc(596mm + 52px)':'299mm',borderRadius:6}}
       onLoad={e=>{
         const win=e.currentTarget.contentWindow;
         const page=win.document.querySelector('main');
         if(!page)return;
         if(application){
-          const images=win.document.images;
-          if(!images[0]?.naturalWidth||!images[images.length-1]?.naturalWidth){
-            setError('Form template unavailable. Please reload.');return;
-          }
           const loaded={};
           for(const img of win.document.querySelectorAll('.photo')){
             if(img.naturalWidth)loaded[img.dataset.role]=true;
             else img.remove();
           }
           setPhotos(loaded);
-          for(const text of page.querySelectorAll('b')){
-            const ratio=text.parentElement.clientWidth/text.offsetWidth;
-            if(ratio<1)text.style.transform='scaleX('+ratio+')';
-          }
           setReady(true);return;
         }
         const body=page.querySelector('article');

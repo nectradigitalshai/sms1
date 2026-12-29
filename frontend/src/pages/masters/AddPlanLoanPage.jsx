@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { apiFetch } from '../../api/client';
 import PageHeader from '../../components/PageHeader';
 import RapidoPanel from '../../components/RapidoPanel';
@@ -230,13 +231,20 @@ export default function AddPlanLoanPage() {
         </div>
       </RapidoPanel>
 
-      {showEmiModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: '#fff', width: '90%', maxWidth: '520px', borderRadius: '4px', padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <h4 style={{ margin: 0 }}>EMI Calculator</h4>
-              <button type="button" className="btn btn-xs btn-danger" onClick={() => setShowEmiModal(false)}>Close</button>
+      {showEmiModal && createPortal(
+        <div
+          className="nd-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(24, 9, 44, 0.58)', backdropFilter: 'blur(2px)', zIndex: 10050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 16px', overflowY: 'auto' }}
+          onClick={(e) => { if (e.target === e.currentTarget) setShowEmiModal(false); }}
+        >
+          <div style={{ background: '#fff', width: '100%', maxWidth: '520px', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', borderRadius: '8px', padding: '0', boxShadow: '0 22px 60px rgba(24, 9, 44, 0.38)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 18px', background: 'linear-gradient(90deg, #3f1661 0%, #8e247e 100%)', color: '#fff', borderTopLeftRadius: '8px', borderTopRightRadius: '8px' }}>
+              <h4 style={{ margin: 0, color: '#fff', fontWeight: 700 }}>EMI Calculator</h4>
+              <button type="button" className="btn btn-xs btn-default" onClick={() => setShowEmiModal(false)}>Close</button>
             </div>
+            <div style={{ padding: '16px 20px' }}>
             <form onSubmit={handleCalcEmi}>
               <div className="form-group"><label>Loan Amount</label><input type="number" className="form-control" value={emiInput.loanAmount} onChange={(e) => setEmiInput((p) => ({ ...p, loanAmount: e.target.value }))} /></div>
               <div className="form-group"><label>Interest Rate (%)</label><input type="number" step="0.01" className="form-control" value={emiInput.interestRate} onChange={(e) => setEmiInput((p) => ({ ...p, interestRate: e.target.value }))} /></div>
@@ -256,15 +264,17 @@ export default function AddPlanLoanPage() {
               <button type="submit" className="btn btn-info btn-sm">Calculate EMI</button>
             </form>
             {emiOutput.totalRepayment && (
-              <div style={{ marginTop: '12px', background: '#f5f5f5', padding: '10px', borderRadius: '3px' }}>
+              <div style={{ marginTop: '12px', background: '#f5f0fb', padding: '10px 12px', borderRadius: '5px', border: '1px solid #dfd2f3' }}>
                 <div><strong>Interest Amount:</strong> {emiOutput.interestAmount}</div>
                 <div><strong>Total Repayment:</strong> {emiOutput.totalRepayment}</div>
                 <div><strong>No. of Installments:</strong> {emiOutput.noOfInstallments}</div>
                 <div><strong>EMI Amount:</strong> {emiOutput.emiAmount}</div>
               </div>
             )}
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

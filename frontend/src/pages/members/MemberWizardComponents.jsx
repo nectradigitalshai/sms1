@@ -431,16 +431,53 @@ export function KycAndPreviewModals({
   yearlyIncomes,
   guarantors,
 }) {
+  const portalTarget = typeof document !== 'undefined' ? document.body : null;
+  const modalOverlayStyle = {
+    position: 'fixed',
+    inset: 0,
+    background: 'rgba(24, 9, 44, 0.58)',
+    backdropFilter: 'blur(2px)',
+    zIndex: 10050,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '20px 16px',
+    overflowY: 'auto',
+  };
+  const modalHeaderStyle = {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    background: 'linear-gradient(90deg, #3f1661 0%, #8e247e 100%)',
+    color: '#fff',
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  };
+  const guarantorText = form.nomName
+    ? `${form.nomName}${[form.relation, form.guarMobile ? `Mob ${form.guarMobile}` : ''].filter(Boolean).length ? ` (${[form.relation, form.guarMobile ? `Mob ${form.guarMobile}` : ''].filter(Boolean).join(', ')})` : ''}`
+    : '—';
+  const businessText = [form.busNameEntity, form.busLegalStatus ? `(${form.busLegalStatus})` : ''].filter(Boolean).join(' ') || '—';
+  const bankAccountText = [form.bankName, form.bankAccNo, form.bankIfscCode ? `IFSC: ${form.bankIfscCode}` : ''].filter(Boolean).join(' / ') || '—';
+  const renderModal = (node) => (portalTarget ? createPortal(node, portalTarget) : node);
+
   return (
     <>
-      {aadhaarModal.open && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-          <div className="panel panel-primary" style={{ width: '100%', maxWidth: 680, margin: 0 }}>
-            <div className="panel-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h4 className="panel-title">Aadhaar Duplicate Check & Verification</h4>
+      {aadhaarModal.open && renderModal(
+        <div
+          className="nd-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          style={modalOverlayStyle}
+          onClick={(e) => { if (e.target === e.currentTarget) onCloseAadhaar(); }}
+        >
+          <div className="panel panel-primary" style={{ width: '100%', maxWidth: 680, maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', margin: 0, borderRadius: 8, overflow: 'hidden', boxShadow: '0 20px 50px rgba(24, 9, 44, 0.35)' }}>
+            <div className="panel-heading" style={modalHeaderStyle}>
+              <h4 className="panel-title" style={{ color: '#fff', margin: 0 }}>Aadhaar Duplicate Check & Verification</h4>
               <button type="button" className="btn btn-xs btn-default" onClick={onCloseAadhaar}>Close</button>
             </div>
-            <div className="panel-body">
+            <div className="panel-body" style={{ overflowY: 'auto' }}>
               <div className="row">
                 <div className="col-md-8 form-group">
                   <label>Aadhaar Number (12 digits)</label>
@@ -483,14 +520,20 @@ export function KycAndPreviewModals({
         </div>
       )}
 
-      {cibilModal.open && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-          <div className="panel panel-info" style={{ width: '100%', maxWidth: 520, margin: 0 }}>
-            <div className="panel-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h4 className="panel-title">Check CIBIL Score</h4>
+      {cibilModal.open && renderModal(
+        <div
+          className="nd-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          style={modalOverlayStyle}
+          onClick={(e) => { if (e.target === e.currentTarget) onCloseCibil(); }}
+        >
+          <div className="panel panel-info" style={{ width: '100%', maxWidth: 520, maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', margin: 0, borderRadius: 8, overflow: 'hidden', boxShadow: '0 20px 50px rgba(24, 9, 44, 0.35)' }}>
+            <div className="panel-heading" style={modalHeaderStyle}>
+              <h4 className="panel-title" style={{ color: '#fff', margin: 0 }}>Check CIBIL Score</h4>
               <button type="button" className="btn btn-xs btn-default" onClick={onCloseCibil}>Close</button>
             </div>
-            <div className="panel-body">
+            <div className="panel-body" style={{ overflowY: 'auto' }}>
               <div className="form-group">
                 <label>Customer Name</label>
                 <input className="form-control input-sm" value={cibilModal.name} onChange={(e) => cibilModal.setName(e.target.value)} />
@@ -519,38 +562,46 @@ export function KycAndPreviewModals({
         </div>
       )}
 
-      {previewOpen && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-          <div className="panel panel-default" style={{ width: '100%', maxWidth: 880, maxHeight: '90vh', display: 'flex', flexDirection: 'column', margin: 0 }}>
-            <div className="panel-heading nd-preview-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0d0d0d', color: '#fff' }}>
-              <h4 className="panel-title">Application Preview — {form.appNo} / {form.memberId}</h4>
-              <div>
+      {previewOpen && renderModal(
+        <div
+          className="nd-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          style={modalOverlayStyle}
+          onClick={(e) => { if (e.target === e.currentTarget) onClosePreview(); }}
+        >
+          <div className="panel panel-default" style={{ width: '100%', maxWidth: 880, maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', margin: 0, borderRadius: 8, overflow: 'hidden', boxShadow: '0 22px 60px rgba(24, 9, 44, 0.38)' }}>
+            <div className="panel-heading nd-preview-header" style={modalHeaderStyle}>
+              <h4 className="panel-title" style={{ color: '#fff', margin: 0 }}>Application Preview — {form.appNo} / {form.memberId}</h4>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 {onEditPreview && (
-                  <button type="button" className="btn btn-xs btn-warning" onClick={onEditPreview} style={{ marginRight: 6 }}>Edit Application</button>
+                  <button type="button" className="btn btn-xs btn-warning" onClick={onEditPreview}>Edit Application</button>
                 )}
-                <button type="button" className="btn btn-xs btn-primary" onClick={() => window.print()} style={{ marginRight: 6 }}>Print</button>
+                <button type="button" className="btn btn-xs btn-primary" onClick={() => window.print()}>Print</button>
                 <button type="button" className="btn btn-xs btn-default" onClick={onClosePreview}>Close</button>
               </div>
             </div>
-            <div className="panel-body" style={{ overflowY: 'auto', fontSize: 12 }}>
-              <table className="table table-bordered table-condensed">
-                <tbody>
-                  <tr><th>Application / Form No</th><td>{form.appNo} / {form.formNo}</td><th>Member ID</th><td>{form.memberId}</td></tr>
-                  <tr><th>Customer Name</th><td>{form.name}</td><th>Father</th><td>{form.fName}</td></tr>
-                  <tr><th>Mobile / Alt Mobile</th><td>{form.mobile} / {form.altMobile}</td><th>Aadhaar / PAN</th><td>{form.adharNo} / {form.panNo}</td></tr>
-                  <tr><th>Branch / FO</th><td>{form.branch} / {form.agentCode}</td><th>Reg Date</th><td>{form.regDate}</td></tr>
-                  <tr><th>Present Address</th><td colSpan={3}>{form.presentAddress} ({form.presentPincode})</td></tr>
-                  <tr><th>Permanent Address</th><td colSpan={3}>{form.permanentAddress} ({form.permanentPincode})</td></tr>
-                  <tr><th>Guarantor</th><td>{form.nomName} ({form.relation}, Mob {form.guarMobile})</td><th>Business</th><td>{form.busNameEntity} ({form.busLegalStatus})</td></tr>
-                  <tr><th>Loan Plan</th><td>{form.prodName} ({form.intrestMethod})</td><th>Loan Amount</th><td>Rs. {form.prodAmo} ({form.planMode})</td></tr>
-                  <tr><th>Installments & EMI</th><td>{form.noOfInst} x Rs. {form.denomAmount}</td><th>Net Disbursement</th><td><strong>Rs. {form.disbursmentAmt}</strong></td></tr>
-                  <tr><th>Bank Account</th><td colSpan={3}>{form.bankName} / {form.bankAccNo} / IFSC: {form.bankIfscCode}</td></tr>
-                </tbody>
-              </table>
+            <div className="panel-body" style={{ overflowY: 'auto', fontSize: 12.5, background: '#fff' }}>
+              <div className="table-responsive">
+                <table className="table table-bordered table-condensed" style={{ marginBottom: 10 }}>
+                  <tbody>
+                    <tr><th>Application / Form No</th><td>{form.appNo} / {form.formNo}</td><th>Member ID</th><td>{form.memberId}</td></tr>
+                    <tr><th>Customer Name</th><td>{form.name}</td><th>Father</th><td>{form.fName}</td></tr>
+                    <tr><th>Mobile / Alt Mobile</th><td>{[form.mobile, form.altMobile].filter(Boolean).join(' / ') || '—'}</td><th>Aadhaar / PAN</th><td>{[form.adharNo, form.panNo].filter(Boolean).join(' / ') || '—'}</td></tr>
+                    <tr><th>Branch / FO</th><td>{[form.branch, form.agentCode].filter(Boolean).join(' / ') || '—'}</td><th>Reg Date</th><td>{form.regDate || '—'}</td></tr>
+                    <tr><th>Present Address</th><td colSpan={3}>{form.presentAddress}{form.presentPincode ? ` (${form.presentPincode})` : ''}</td></tr>
+                    <tr><th>Permanent Address</th><td colSpan={3}>{form.permanentAddress}{form.permanentPincode ? ` (${form.permanentPincode})` : ''}</td></tr>
+                    <tr><th>Guarantor</th><td>{guarantorText}</td><th>Business</th><td>{businessText}</td></tr>
+                    <tr><th>Loan Plan</th><td>{form.prodName}{form.intrestMethod ? ` (${form.intrestMethod})` : ''}</td><th>Loan Amount</th><td>Rs. {form.prodAmo}{form.planMode ? ` (${form.planMode})` : ''}</td></tr>
+                    <tr><th>Installments & EMI</th><td>{form.noOfInst} x Rs. {form.denomAmount}</td><th>Net Disbursement</th><td><strong>Rs. {form.disbursmentAmt}</strong></td></tr>
+                    <tr><th>Bank Account</th><td colSpan={3}>{bankAccountText}</td></tr>
+                  </tbody>
+                </table>
+              </div>
               {familyMembers.length > 0 && <p><strong>Family Members:</strong> {familyMembers.map((f) => `${f.familyName || f.FamilyName} (${f.familyRelation || f.FamilyRelation})`).join(', ')}</p>}
               {guarantors.length > 0 && <p><strong>Guarantors Grid:</strong> {guarantors.map((g) => `${g.guranterName || g.GuranterName} (${g.guranterMobileNo || g.GuranterMobileNo})`).join(', ')}</p>}
               {yearlyIncomes.length > 0 && <p><strong>Yearly Financials:</strong> {yearlyIncomes.map((y) => `${y.yearly || y.Yearly}: Gross ${y.grossSales || y.GrossSales} / Net ${y.netSales || y.NetSales}`).join(' | ')}</p>}
-              <p><strong>Uploaded Docs:</strong> {Object.entries(docs).filter(([, v]) => Boolean(v)).map(([k]) => k).join(', ') || 'None'}</p>
+              <p style={{ marginBottom: 0 }}><strong>Uploaded Docs:</strong> {Object.entries(docs).filter(([, v]) => Boolean(v)).map(([k]) => k).join(', ') || 'None'}</p>
             </div>
           </div>
         </div>

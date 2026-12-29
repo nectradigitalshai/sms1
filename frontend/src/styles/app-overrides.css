@@ -511,7 +511,7 @@ footer .cr a {
   .nd-workspace select option { color: #193954; background: #f1f8ff; }
   .nd-workspace .main-container.inner { margin-top: 0 !important; }
   .nd-workspace :is(.main-content, .nd-page-content, .panel-body, .nd-rpt-card-body, .nd-lc-card-body) { min-width: 0; }
-  .nd-page-content { animation: nd-page-enter 220ms ease-out both; }
+  .nd-page-content { animation: nd-page-enter 220ms ease-out backwards; }
 
   .nd-stat-grid {
     display: grid;

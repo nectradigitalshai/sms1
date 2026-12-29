@@ -1,6 +1,7 @@
 import { displayMessage } from '../../api/displayMessage';
 import './LoanProfile.css';
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { isAdminUser, pickInitialBranchName } from '../../utils/branchAccess';
@@ -656,28 +657,30 @@ export default function LoanCardPage() {
       </div>
 
       {/* Show Document Modal */}
-      {showDocsModal && card && (
+      {showDocsModal && card && createPortal(
         <div
-          className="modal show"
-          style={{ display: 'block', background: 'rgba(0,0,0,0.6)', zIndex: 2000 }}
+          className="modal show nd-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 16px', overflowY: 'auto', background: 'rgba(24, 9, 44, 0.58)', backdropFilter: 'blur(2px)', zIndex: 10050 }}
           onClick={() => setShowDocsModal(false)}
         >
-          <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-content">
-              <div className="modal-header" style={{ background: '#0d0d0d', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h5 className="modal-title" style={{ margin: 0, fontWeight: 700 }}>
+          <div className="modal-dialog modal-lg" style={{ width: '100%', maxWidth: 900, margin: 0 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content" style={{ maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 8 }}>
+              <div className="modal-header" style={{ background: 'linear-gradient(90deg, #3f1661 0%, #8e247e 100%)', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                <h5 className="modal-title" style={{ margin: 0, fontWeight: 700, color: '#fff' }}>
                   KYC DOCUMENTS - {card.customerCode} ({card.name}) | APP NO: {card.appNo}
                 </h5>
                 <button
                   type="button"
                   className="close"
-                  style={{ color: '#fff', opacity: 0.9 }}
+                  style={{ color: '#fff', opacity: 0.95 }}
                   onClick={() => setShowDocsModal(false)}
                 >
                   &times;
                 </button>
               </div>
-              <div className="modal-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+              <div className="modal-body" style={{ flex: 1, overflowY: 'auto' }}>
                 {docs.length === 0 ? (
                   <div className="alert alert-info">
                     No uploaded document images found in <code>tbldocuments</code> for Member <strong>{card.customerCode}</strong> (App No <strong>{card.appNo}</strong>).
@@ -727,7 +730,8 @@ export default function LoanCardPage() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

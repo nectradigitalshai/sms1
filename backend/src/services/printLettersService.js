@@ -40,6 +40,12 @@ function fmtMoney(v) {
   return new Decimal(v || 0).toFixed(2);
 }
 
+function moneyWords(v) {
+  return String(numberToWords(Math.round(Number(v || 0))) || '')
+    .replace(/\s+only\s*$/i, '')
+    .trim();
+}
+
 async function getCompanyHeader() {
   const [ac] = await pool.query('SELECT * FROM add_company LIMIT 1');
   const [cd] = await pool.query('SELECT * FROM company_details LIMIT 1');
@@ -104,7 +110,7 @@ async function getPrintLookups(username, { documentType, branchName = '', branch
   let members = [];
   if (branchName || branchId) {
     const [mRows] = await pool.query(
-      `SELECT DISTINCT Member_Id, CONCAT(Member_Id, ' / ', Name) AS MemName, Name, appNo
+      `SELECT DISTINCT Member_Id, CONCAT(Member_Id, ' / ', Name) AS MemName, Name
        FROM memberdetails
        WHERE ${branchId ? 'Branch_ID = ?' : 'UPPER(Branch) = UPPER(?)'}
        ORDER BY Member_Id DESC LIMIT 2000`,
@@ -179,17 +185,19 @@ async function fetchCustomerBundle(memId, appNo) {
   if (!mRows.length) throw httpErr(`Application ${memId} / ${appNo} not found.`, 404);
   const m = mRows[0];
 
-  const [[ltRows], [pmRows], [tdRows], [pdRows]] = await Promise.all([
+  const [[ltRows], [pmRows], [tdRows], [pdRows], [gdRows]] = await Promise.all([
     m.LoanTypeNew ? pool.query('SELECT LoanType FROM tbl_loantypemaster WHERE Lid = ? LIMIT 1', [m.LoanTypeNew]) : [[]],
     m.ProductId ? pool.query('SELECT Bouncingcharge, LateFeesType, LateFee, Collectioncharge, LegalCharge, Documentationcharge FROM product_master WHERE ProductID = ? LIMIT 1', [m.ProductId]) : [[]],
     pool.query('SELECT Image_Path, ThumbSign_Path FROM tbldocuments WHERE Member_Id = ? AND AppNo = ? LIMIT 1', [memId, appNo]),
     pool.query('SELECT LoanId, Disb_Date, loan_Start_Date, Loan_Status FROM purchase_details WHERE Member_id = ? AND appNo = ? LIMIT 1', [memId, appNo]),
+    pool.query('SELECT GuranterName, GuranterPanNo, GuranterAddress, Guranterpresentaddress, GuranterMobileNo FROM tbl_guranterdetail WHERE MemberId = ? AND AppId = ? ORDER BY Id DESC LIMIT 1', [memId, appNo]),
   ]);
 
   const lt = ltRows[0] || {};
   const pm = pmRows[0] || {};
   const td = tdRows[0] || {};
   const pd = pdRows[0] || {};
+  const gd = gdRows[0] || {};
   Object.assign(m, {
     LoanTypeName: lt.LoanType || '',
     Bouncingcharge: pm.Bouncingcharge || 0,
@@ -204,6 +212,10 @@ async function fetchCustomerBundle(memId, appNo) {
     Disb_Date: pd.Disb_Date || null,
     loan_Start_Date: pd.loan_Start_Date || null,
     Loan_Status: pd.Loan_Status || '',
+    GuarenteerName: m.GuarenteerName || gd.GuranterName || '',
+    GurPanno: m.GurPanno || gd.GuranterPanNo || '',
+    GurAddress: m.GurAddress || gd.Guranterpresentaddress || gd.GuranterAddress || '',
+    Guarant_Mobile: m.Guarant_Mobile || gd.GuranterMobileNo || '',
   });
 
   const [lcuRows] = await pool.query(
@@ -230,8 +242,8 @@ async function fetchCustomerBundle(memId, appNo) {
     finRows,
     bizRows,
     totalRepayment: totalRepayment.toFixed(2),
-    repaymentWords: numberToWords(Math.round(totalRepayment.toNumber())),
-    loanAmtWords: numberToWords(Math.round(Number(m.Prod_Amo || 0))),
+    repaymentWords: moneyWords(totalRepayment.toNumber()),
+    loanAmtWords: moneyWords(m.Prod_Amo || 0),
     netDisbursal: netDisbursal.toFixed(2),
   };
 }
@@ -481,7 +493,7 @@ async function generateDocumentPrint(type, params = {}) {
         </tbody>
         <tfoot>
           <tr><th colspan="2" style="text-align:right">Total Received (₹)</th><th style="text-align:right">${totalPaid.toFixed(2)}</th><th style="text-align:right">${totalLate.toFixed(2)}</th></tr>
-          <tr><th colspan="2" style="text-align:right">Grand Total</th><th colspan="2" style="text-align:right">₹ ${grand.toFixed(2)} (Rupees ${esc(numberToWords(Math.round(grand.toNumber())))} only)</th></tr>
+          <tr><th colspan="2" style="text-align:right">Grand Total</th><th colspan="2" style="text-align:right">₹ ${grand.toFixed(2)} (Rupees ${esc(moneyWords(grand.toNumber()))} only)</th></tr>
         </tfoot>
       </table>
       <div class="sig-row"><div class="sig-box">Depositor Signature</div><div class="sig-box">Authorized Receiver</div></div>`;

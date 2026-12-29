@@ -37,7 +37,7 @@ function StandardPrint({ docType }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const frameRef = useRef(null);
-  const [frameHeight, setFrameHeight] = useState(760);
+  const [frameHeight, setFrameHeight] = useState(540);
 
   async function loadLookups(params = {}) {
     try {
@@ -337,7 +337,7 @@ function StandardPrint({ docType }) {
                 try {
                   const doc = e.currentTarget.contentDocument;
                   const h = doc?.documentElement?.scrollHeight || doc?.body?.scrollHeight;
-                  if (h && Number.isFinite(h)) setFrameHeight(Math.max(620, Math.min(2200, h + 24)));
+                  if (h && Number.isFinite(h)) setFrameHeight(Math.max(460, Math.min(2200, h + 16)));
                 } catch {}
               }}
             />

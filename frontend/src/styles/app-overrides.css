@@ -655,13 +655,22 @@ footer .cr a {
     justify-content: space-between;
     gap: 8px;
     width: 100%;
+    min-width: 0;
     min-height: 38px;
-    padding: 7px 10px;
+    padding: 7px 30px 7px 11px !important;
     border: 1px solid #a9c4de;
     border-radius: 8px;
     text-align: start;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    position: relative;
     transition: box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .nd-workspace .nd-s2-trigger > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .nd-workspace .nd-s2-trigger:is(:hover, [aria-expanded=true]) {
@@ -669,8 +678,18 @@ footer .cr a {
     box-shadow: 0 0 0 3px #3179b424;
   }
 
-  .nd-workspace .nd-s2-caret { transition: transform 160ms ease; }
-  .nd-workspace [aria-expanded=true] > .nd-s2-caret { transform: rotate(180deg); }
+  .nd-workspace .nd-s2-caret {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    line-height: 1;
+    color: #5b3286;
+    pointer-events: none;
+    transition: transform 160ms ease;
+  }
+  .nd-workspace [aria-expanded=true] > .nd-s2-caret { transform: translateY(-50%) rotate(180deg); }
   .nd-workspace .nd-s2-wrap > .nd-s2-menu {
     position: absolute;
     inset: calc(100% + 5px) 0 auto;

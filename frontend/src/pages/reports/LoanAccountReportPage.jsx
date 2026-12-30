@@ -160,7 +160,10 @@ export default function LoanAccountReportPage() {
             onChange={(e) => {
               const val = e.target.value;
               setTillDate(val);
-              runQuery({ tillDate: val });
+              const year = Number(String(val).slice(0, 4));
+              if (!val || (/^\d{4}-\d{2}-\d{2}$/.test(val) && year >= 1900 && year <= 2100)) {
+                runQuery({ tillDate: val });
+              }
             }}
           />
         </div>

@@ -946,7 +946,7 @@ footer .cr a {
 @media screen {
   .nd-s2-floating {
     position: fixed;
-    z-index: 1080;
+    z-index: 10100;
     padding: 6px;
     border: 1px solid #abc9e2;
     border-radius: 9px;

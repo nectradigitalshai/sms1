@@ -406,13 +406,34 @@
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease !important;
   }
 
-  .nd-workspace .panel:has(.nd-s2-wrap),
-  .nd-workspace .filter-box:has(.nd-s2-wrap),
-  .nd-workspace .panel:has(.collection-select),
-  .nd-workspace .panel:has(.disb-picker),
-  .nd-workspace .nd-disb-bar,
-  .nd-workspace .nd-black-panel:has(.nd-s2-wrap) {
+  .nd-workspace :is(
+    .panel,
+    .filter-box,
+    .well,
+    .nd-rpt-card,
+    .nd-lc-card,
+    .nd-black-panel,
+    .nd-disb-bar,
+    .nd-disb-filter-bar,
+    .emi-collection-form
+  ):has(:is(.nd-s2-wrap, .collection-select, .disb-picker, .nd-autocomplete-menu, .dropdown-menu)),
+  .nd-workspace .nd-disb-bar {
     overflow: visible !important;
+  }
+
+  .nd-workspace :is(
+    .panel,
+    .filter-box,
+    .well,
+    .nd-rpt-card,
+    .nd-lc-card,
+    .nd-black-panel,
+    .nd-disb-bar,
+    .nd-disb-filter-bar,
+    .emi-collection-form
+  ):has(:is(.nd-s2-wrap [aria-expanded='true'], .collection-select [aria-expanded='true'], .disb-picker [aria-expanded='true'])) {
+    position: relative;
+    z-index: 25;
   }
 
   .nd-workspace :is(.filter-box, .well, .nd-rpt-card, .nd-lc-card, .nd-black-panel, .nd-disb-bar):hover {

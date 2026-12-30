@@ -7,7 +7,7 @@
 .emi-collection-form .collection-select { position: relative; }
 .emi-collection-form .collection-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-weight: 600; }
 .emi-collection-form .collection-select-trigger span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.emi-collection-form .collection-select-menu { position: absolute; z-index: 20; inset: 100% 0 auto; background: white; border: 1px solid #c7c7c7; border-radius: 2px; box-shadow: 0 8px 20px #17253426; }
+.emi-collection-form .collection-select-menu { position: absolute; z-index: 1200; inset: 100% 0 auto; background: white; border: 1px solid #c7c7c7; border-radius: 2px; box-shadow: 0 8px 20px #17253426; }
 .emi-collection-form .collection-select-menu input:focus { border-color: #d86d42; box-shadow: none; }
 .emi-collection-form .collection-select-options { overflow-y: auto; max-height: 295px; }
 .emi-collection-form .collection-select-options button,

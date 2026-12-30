@@ -236,7 +236,7 @@ export function SearchableSelect({
   onChange,
   uppercaseDisplay = false,
   label,
-  floating = false,
+  floating = true,
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -249,16 +249,21 @@ export function SearchableSelect({
   useLayoutEffect(() => {
     if (!floating || !open) return;
     function placeMenu() {
-      const rect = triggerRef.current.getBoundingClientRect();
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const headerEl = document.querySelector('.nd-app-header');
+      const topOffset = headerEl ? Math.max(12, headerEl.getBoundingClientRect().bottom + 8) : 12;
       const below = window.innerHeight - rect.bottom - 12;
-      const above = rect.top - 62;
+      const above = rect.top - topOffset;
       const opensUp = below < 240 && above > below;
+      const width = Math.min(Math.max(rect.width, 160), window.innerWidth - 16);
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
       setPosition({
-        left: rect.left,
-        width: rect.width,
+        left,
+        width,
         top: opensUp ? undefined : rect.bottom + 5,
         bottom: opensUp ? window.innerHeight - rect.top + 5 : undefined,
-        '--nd-select-list-height': `${Math.max(44, Math.min(220, (opensUp ? above : below) - 48))}px`,
+        '--nd-select-list-height': `${Math.max(60, Math.min(240, (opensUp ? above : below) - 52))}px`,
       });
     }
     placeMenu();
@@ -301,7 +306,7 @@ export function SearchableSelect({
   const displayLabel = selectedObj ? selectedObj.label : placeholder;
 
   const menu = (
-        <div ref={menuRef} className={floating ? "nd-s2-menu nd-s2-floating" : "nd-s2-menu"} style={floating ? position : undefined}>
+        <div ref={menuRef} className={floating ? "nd-s2-menu nd-s2-floating" : "nd-s2-menu"} style={floating ? (position || { visibility: 'hidden' }) : undefined}>
           <input
             type="text"
             ref={searchRef}
